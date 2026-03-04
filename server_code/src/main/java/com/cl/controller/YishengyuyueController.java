@@ -27,7 +27,9 @@ import com.cl.annotation.SysLog;
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +49,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -165,7 +171,49 @@ public class YishengyuyueController {
 
 
 
+    
+
+
     /**
+     * 预约成功后立刻创建全部提醒通知（本项目“发送通知”的真实机制：插入 jiuzhentongzhi 记录供前端/后台展示）
+     */
+    private void createAllNotifications(YishengyuyueEntity appointment) {
+        Date appointmentTime = appointment.getYuyueshijian();
+        if (appointmentTime == null) {
+            appointmentTime = new Date();
+        }
+
+        // 1) 预约成功通知
+        createNotification(appointment, "预约成功通知", appointmentTime);
+
+        // 2) 就诊前 1 天提醒（记录创建在当下，但通知时间字段用于展示提醒点）
+        Date oneDayBefore = new Date(appointmentTime.getTime() - 24L * 60L * 60L * 1000L);
+        createNotification(appointment, "就诊前1天提醒", oneDayBefore);
+
+        // 3) 就诊前 1 小时提醒
+        Date oneHourBefore = new Date(appointmentTime.getTime() - 60L * 60L * 1000L);
+        createNotification(appointment, "就诊前1小时提醒", oneHourBefore);
+    }
+
+    /**
+     * 创建单条就诊通知记录
+     */
+    private void createNotification(YishengyuyueEntity appointment, String type, Date notifyTime) {
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        notification.setTongzhibianhao(java.util.UUID.randomUUID().toString());
+        notification.setYishengzhanghao(appointment.getYishengzhanghao());
+        notification.setDianhua(appointment.getDianhua());
+        notification.setJiuzhenshijian(appointment.getYuyueshijian());
+        notification.setTongzhishijian(notifyTime);
+        notification.setZhanghao(appointment.getZhanghao());
+        notification.setShouji(appointment.getShouji());
+        notification.setTongzhibeizhu(type);
+        notification.setAddtime(new Date());
+
+        // 本项目内“发送通知”= 插入 jiuzhentongzhi 表记录
+        jiuzhentongzhiService.insert(notification);
+    }
+/**
      * 修改
      */
     @RequestMapping("/update")
