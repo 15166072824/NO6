@@ -76,13 +76,20 @@
 		}
 		ruleFormRef.value.validate((valid) => {
 			if (valid) {
-				let url = `${tableName.value}/update`
+				// 使用shBatch接口进行审核，支持自动发送通知
+				let url = `${tableName.value}/shBatch`
+				let ids = [approvalForm.value.id]
+				let sfsh = type || approvalForm.value.sfsh
+				let shhf = approvalForm.value.shhf
 				context?.$http({
 					url: url,
 					method: 'post',
-					data: approvalForm.value
+					data: ids,
+					params: {
+						sfsh: sfsh,
+						shhf: shhf
+					}
 				}).then(res => {
-
 					context?.$toolUtil.message('审核成功', 'success', obj => {
 						approvalVisible.value = false
 					})

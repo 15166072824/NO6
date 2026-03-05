@@ -30,6 +30,7 @@ import yishengyuyueAdd from '@/views/pages/yishengyuyue/formAdd'
 import jiuzhentongzhiList from '@/views/pages/jiuzhentongzhi/list'
 import jiuzhentongzhiDetail from '@/views/pages/jiuzhentongzhi/formModel'
 import jiuzhentongzhiAdd from '@/views/pages/jiuzhentongzhi/formAdd'
+import tongzhijiluList from '@/views/pages/tongzhijilu/list'
 import jiuzhenqiandaoList from '@/views/pages/jiuzhenqiandao/list'
 import jiuzhenqiandaoDetail from '@/views/pages/jiuzhenqiandao/formModel'
 import jiuzhenqiandaoAdd from '@/views/pages/jiuzhenqiandao/formAdd'
@@ -154,6 +155,10 @@ const routes = [{
 		}, {
 			path: 'jiuzhentongzhiAdd',
 			component: jiuzhentongzhiAdd
+		}
+		, {
+			path: 'tongzhijiluList',
+			component: tongzhijiluList
 		}
 		, {
 			path: 'jiuzhenqiandaoList',

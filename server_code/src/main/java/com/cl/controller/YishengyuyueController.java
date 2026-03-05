@@ -26,8 +26,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.TongzhijiluEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.TongzhijiluService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +51,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -190,9 +200,91 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过，自动发送所有后续通知
+            if("是".equals(sfsh)) {
+                sendAppointmentNotifications(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    /**
+     * 发送预约相关通知
+     */
+    private void sendAppointmentNotifications(YishengyuyueEntity yuyue) {
+        Date yuyueShijian = yuyue.getYuyueshijian();
+        String yuyuebianhao = yuyue.getYuyuebianhao();
+        String yishengzhanghao = yuyue.getYishengzhanghao();
+        String zhanghao = yuyue.getZhanghao();
+        String dianhua = yuyue.getDianhua();
+        String shouji = yuyue.getShouji();
+        
+        // 1. 立即发送预约成功通知
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 1, 
+            "预约成功通知：您已成功预约" + yishengzhanghao + "医生的就诊，预约时间为：" + yuyueShijian, new Date());
+        
+        // 2. 创建就诊前24小时提醒
+        Calendar cal24 = Calendar.getInstance();
+        cal24.setTime(yuyueShijian);
+        cal24.add(Calendar.HOUR, -24);
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 2, 
+            "就诊提醒：您预约的就诊将在24小时后开始，请做好准备。就诊时间：" + yuyueShijian, cal24.getTime());
+        
+        // 3. 创建就诊前1小时提醒
+        Calendar cal1 = Calendar.getInstance();
+        cal1.setTime(yuyueShijian);
+        cal1.add(Calendar.HOUR, -1);
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 3, 
+            "就诊提醒：您预约的就诊将在1小时后开始，请准时到达。就诊时间：" + yuyueShijian, cal1.getTime());
+        
+        // 4. 创建就诊当天提醒
+        Calendar cal0 = Calendar.getInstance();
+        cal0.setTime(yuyueShijian);
+        cal0.set(Calendar.HOUR_OF_DAY, 8);
+        cal0.set(Calendar.MINUTE, 0);
+        cal0.set(Calendar.SECOND, 0);
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 4, 
+            "就诊提醒：今天是您的就诊日，就诊时间：" + yuyueShijian + "，请准时到达。", cal0.getTime());
+        
+        // 同时创建就诊通知记录
+        JiuzhentongzhiEntity tongzhi = new JiuzhentongzhiEntity();
+        tongzhi.setTongzhibianhao(String.valueOf(System.currentTimeMillis()));
+        tongzhi.setYishengzhanghao(yishengzhanghao);
+        tongzhi.setDianhua(dianhua);
+        tongzhi.setJiuzhenshijian(yuyueShijian);
+        tongzhi.setTongzhishijian(new Date());
+        tongzhi.setZhanghao(zhanghao);
+        tongzhi.setShouji(shouji);
+        tongzhi.setTongzhibeizhu("预约审核通过，就诊时间：" + yuyueShijian);
+        jiuzhentongzhiService.insert(tongzhi);
+    }
+    
+    /**
+     * 创建通知记录
+     */
+    private void createNotificationRecord(String yuyuebianhao, String yishengzhanghao, String zhanghao, 
+            Integer tongzhileixing, String content, Date planTime) {
+        TongzhijiluEntity record = new TongzhijiluEntity();
+        record.setTongzhibianhao(String.valueOf(System.currentTimeMillis()));
+        record.setYuyuebianhao(yuyuebianhao);
+        record.setYishengzhanghao(yishengzhanghao);
+        record.setZhanghao(zhanghao);
+        record.setTongzhileixing(tongzhileixing);
+        record.setTongzhineirong(content);
+        record.setFasongzhuangtai(0); // 待发送
+        record.setJieshouzhuangtai(0); // 未接收
+        record.setChongshicishu(0);
+        record.setJihuafasongshijian(planTime);
+        
+        // 如果是立即发送的通知，设置发送时间并标记为发送成功
+        if(planTime.before(new Date())) {
+            record.setFasongshijian(new Date());
+            record.setFasongzhuangtai(1); // 发送成功
+        }
+        
+        tongzhijiluService.insert(record);
     }
 
 
