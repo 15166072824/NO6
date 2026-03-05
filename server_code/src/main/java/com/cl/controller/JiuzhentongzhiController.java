@@ -176,6 +176,49 @@ public class JiuzhentongzhiController {
         jiuzhentongzhiService.updateById(jiuzhentongzhi);//全部更新
         return R.ok();
     }
+    
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry")
+    @Transactional
+    @SysLog("重试发送通知")
+    public R retry(@RequestBody Long[] ids, HttpServletRequest request){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null) {
+                // 重置发送状态和重试次数
+                notification.setSendStatus("pending");
+                notification.setRetryCount(notification.getRetryCount() + 1);
+                jiuzhentongzhiService.updateById(notification);
+                
+                // 重新发送通知
+                boolean sendSuccess = sendNotification(notification);
+                
+                // 更新通知状态
+                if (sendSuccess) {
+                    notification.setSendStatus("success");
+                } else {
+                    notification.setSendStatus("failed");
+                }
+                jiuzhentongzhiService.updateById(notification);
+            }
+        }
+        return R.ok();
+    }
+    
+    private boolean sendNotification(JiuzhentongzhiEntity notification) {
+        try {
+            // 模拟发送通知的逻辑，比如短信、邮件等
+            // 这里可以添加实际的发送逻辑
+            System.out.println("发送通知：" + notification.getTongzhibeizhu() + " 到 " + notification.getShouji());
+            // 模拟发送成功
+            return true;
+        } catch (Exception e) {
+            System.err.println("发送通知失败：" + e.getMessage());
+            return false;
+        }
+    }
 
 
 
