@@ -17,6 +17,18 @@ const config = {
 					]
 				},
 				{
+					name: '我的通知',
+					icon: '',
+					child:[
+
+						{
+							name:'通知记录',
+                            url:'/index/tongzhijiluList'
+
+						},
+					]
+				},
+				{
 					name: '反馈建议',
 					icon: '',
 					child:[
