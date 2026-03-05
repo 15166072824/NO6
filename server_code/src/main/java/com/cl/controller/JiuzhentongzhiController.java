@@ -29,6 +29,7 @@ import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
+import com.cl.service.NotifyService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -48,13 +49,8 @@ public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
 
-
-
-
-
-
-
-
+    @Autowired
+    private NotifyService notifyService;
 
     /**
      * 后台列表
@@ -177,9 +173,137 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
 
+    /**
+     * 更新用户接收状态为已读
+     */
+    @RequestMapping("/read/{id}")
+    @Transactional
+    @SysLog("标记通知已读")
+    public R read(@PathVariable("id") Long id, HttpServletRequest request){
+        JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
+        if (jiuzhentongzhi == null) {
+            return R.error("通知不存在");
+        }
+        jiuzhentongzhi.setJieshouzhuangtai(2); // 设置为已读
+        jiuzhentongzhiService.updateById(jiuzhentongzhi);
+        return R.ok("标记已读成功");
+    }
 
+    /**
+     * 批量更新用户接收状态为已接收
+     */
+    @RequestMapping("/received")
+    @Transactional
+    @SysLog("批量标记通知已接收")
+    public R received(@RequestBody Long[] ids, HttpServletRequest request){
+        List<JiuzhentongzhiEntity> list = new ArrayList<JiuzhentongzhiEntity>();
+        for(Long id : ids) {
+            JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
+            if (jiuzhentongzhi != null && jiuzhentongzhi.getJieshouzhuangtai() != null && jiuzhentongzhi.getJieshouzhuangtai() == 0) {
+                jiuzhentongzhi.setJieshouzhuangtai(1); // 设置为已接收
+                list.add(jiuzhentongzhi);
+            }
+        }
+        if (!list.isEmpty()) {
+            jiuzhentongzhiService.updateBatchById(list);
+        }
+        return R.ok("标记已接收成功");
+    }
 
-    
+    /**
+     * 重试发送失败的通知
+     */
+    @RequestMapping("/retry/{id}")
+    @Transactional
+    @SysLog("重试发送通知")
+    public R retry(@PathVariable("id") Long id, HttpServletRequest request){
+        JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
+        if (jiuzhentongzhi == null) {
+            return R.error("通知记录不存在");
+        }
+
+        boolean result = notifyService.retryNotify(jiuzhentongzhi);
+        if (result) {
+            return R.ok("重试发送成功");
+        } else {
+            return R.error("重试发送失败，请查看失败原因");
+        }
+    }
+
+    /**
+     * 批量重试发送失败的通知
+     */
+    @RequestMapping("/retryBatch")
+    @Transactional
+    @SysLog("批量重试发送通知")
+    public R retryBatch(@RequestBody Long[] ids, HttpServletRequest request){
+        int successCount = 0;
+        int failCount = 0;
+
+        for(Long id : ids) {
+            JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
+            if (jiuzhentongzhi != null) {
+                boolean result = notifyService.retryNotify(jiuzhentongzhi);
+                if (result) {
+                    successCount++;
+                } else {
+                    failCount++;
+                }
+            }
+        }
+
+        return R.ok("重试完成：成功" + successCount + "条，失败" + failCount + "条");
+    }
+
+    /**
+     * 获取发送失败的通知列表
+     */
+    @RequestMapping("/failedList")
+    public R failedList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        ew.eq("tongzhizhuangtai", 2); // 发送失败
+        ew.orderBy("chongshicishu", true); // 按重试次数升序
+
+        PageUtils page = jiuzhentongzhiService.queryPage(params, ew);
+        return R.ok().put("data", page);
+    }
+
+    /**
+     * 获取用户的通知列表
+     */
+    @RequestMapping("/myList")
+    public R myList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        String tableName = request.getSession().getAttribute("tableName").toString();
+        String username = (String)request.getSession().getAttribute("username");
+
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        if(tableName.equals("yonghu")) {
+            ew.eq("zhanghao", username);
+        }
+        ew.orderBy("addtime", false);
+
+        PageUtils page = jiuzhentongzhiService.queryPage(params, ew);
+        return R.ok().put("data", page);
+    }
+
+    /**
+     * 获取未读通知数量
+     */
+    @RequestMapping("/unreadCount")
+    public R unreadCount(HttpServletRequest request){
+        String tableName = request.getSession().getAttribute("tableName").toString();
+        String username = (String)request.getSession().getAttribute("username");
+
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        if(tableName.equals("yonghu")) {
+            ew.eq("zhanghao", username);
+        }
+        ew.eq("jieshouzhuangtai", 0); // 未接收
+        ew.eq("tongzhizhuangtai", 1); // 发送成功
+
+        int count = jiuzhentongzhiService.selectCount(ew);
+        return R.ok().put("data", count);
+    }
 
     /**
      * 删除
@@ -190,15 +314,5 @@ public class JiuzhentongzhiController {
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
-    
-	
-
-
-
-
-
-
-
-
 
 }

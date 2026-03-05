@@ -29,6 +29,9 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.NotifyService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -177,6 +180,9 @@ public class YishengyuyueController {
         return R.ok();
     }
 
+    @Autowired
+    private NotifyService notifyService;
+
     /**
      * 审核
      */
@@ -190,6 +196,11 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+
+            // 如果审核通过，自动创建并发送通知
+            if("是".equals(sfsh)) {
+                notifyService.createAndSendNotifications(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
