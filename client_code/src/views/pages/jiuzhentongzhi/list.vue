@@ -82,10 +82,23 @@
 							</template>
 						</el-table-column>
 						<el-table-column label="通知备注" :resizable='true' align="left" header-align="left">
-							<template #default="scope">
-								{{scope.row.tongzhibeizhu}}
-							</template>
-						</el-table-column>
+					<template #default="scope">
+						{{scope.row.tongzhibeizhu}}
+					</template>
+				</el-table-column>
+				<el-table-column label="通知状态" :resizable='true' align="left" header-align="left">
+					<template #default="scope">
+						<el-tag v-if="scope.row.status === 0" type="warning">待发送</el-tag>
+						<el-tag v-else-if="scope.row.status === 1" type="success">发送成功</el-tag>
+						<el-tag v-else-if="scope.row.status === 2" type="danger">发送失败</el-tag>
+						<el-tag v-else>未知</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column label="重试次数" :resizable='true' align="left" header-align="left">
+					<template #default="scope">
+						{{scope.row.retryCount || 0}}
+					</template>
+				</el-table-column>
 					</el-table>
                 </div>
 				<el-pagination
@@ -182,6 +195,10 @@
 	const getList = () => {
 		listLoading.value = true
 		let params = JSON.parse(JSON.stringify(listQuery.value))
+		// 用户只能看到自己的通知
+		if(user.value && user.value.zhanghao) {
+			params.zhanghao = user.value.zhanghao
+		}
 		if(searchQuery.value.yishengzhanghao&&searchQuery.value.yishengzhanghao!=''){
 			params.yishengzhanghao = '%' + searchQuery.value.yishengzhanghao + '%'
 		}

@@ -29,6 +29,8 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +49,8 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -149,6 +153,8 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 生成通知
+        generateNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +166,42 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 生成通知
+        generateNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    /**
+     * 生成预约相关的所有通知
+     */
+    private void generateNotifications(YishengyuyueEntity yishengyuyue) {
+        // 生成预约成功通知
+        JiuzhentongzhiEntity successNotice = new JiuzhentongzhiEntity();
+        successNotice.setTongzhibianhao("NT" + System.currentTimeMillis());
+        successNotice.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        successNotice.setZhanghao(yishengyuyue.getZhanghao());
+        successNotice.setShouji(yishengyuyue.getShouji());
+        successNotice.setDianhua(yishengyuyue.getDianhua());
+        successNotice.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        successNotice.setTongzhishijian(new Date());
+        successNotice.setTongzhibeizhu("预约成功，您的就诊时间为：" + yishengyuyue.getYuyueshijian());
+        successNotice.setStatus(0); // 待发送
+        successNotice.setRetryCount(0);
+        jiuzhentongzhiService.insert(successNotice);
+        
+        // 生成就诊前提醒通知（例如就诊前一天）
+        JiuzhentongzhiEntity reminderNotice = new JiuzhentongzhiEntity();
+        reminderNotice.setTongzhibianhao("NT" + System.currentTimeMillis() + 1);
+        reminderNotice.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        reminderNotice.setZhanghao(yishengyuyue.getZhanghao());
+        reminderNotice.setShouji(yishengyuyue.getShouji());
+        reminderNotice.setDianhua(yishengyuyue.getDianhua());
+        reminderNotice.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        reminderNotice.setTongzhishijian(new Date());
+        reminderNotice.setTongzhibeizhu("温馨提醒：您明天有就诊，请准时到达医院。");
+        reminderNotice.setStatus(0); // 待发送
+        reminderNotice.setRetryCount(0);
+        jiuzhentongzhiService.insert(reminderNotice);
     }
 
 

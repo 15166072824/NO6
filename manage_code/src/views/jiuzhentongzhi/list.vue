@@ -36,6 +36,10 @@
 						<i class="iconfont icon-shanchu4"></i>
 						删除
 					</el-button>
+					<el-button class="retry_btn" type="warning" :disabled="selRows.length?false:true" @click="retryClick(null)"  v-if="btnAuth('jiuzhentongzhi','修改')">
+						<i class="iconfont icon-zhongxin"></i>
+						重新发送
+					</el-button>
 				</div>
 			</div>
 			<el-table
@@ -139,6 +143,31 @@
 						{{scope.row.tongzhibeizhu}}
 					</template>
 				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="status"
+					label="通知状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.status === 0" type="warning">待发送</el-tag>
+						<el-tag v-else-if="scope.row.status === 1" type="success">发送成功</el-tag>
+						<el-tag v-else-if="scope.row.status === 2" type="danger">发送失败</el-tag>
+						<el-tag v-else>未知</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="retryCount"
+					label="重试次数">
+					<template #default="scope">
+						{{scope.row.retryCount || 0}}
+					</template>
+				</el-table-column>
 				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">
@@ -154,6 +183,10 @@
 						<el-button class="cross_btn" v-if="btnAuth('jiuzhentongzhi','签到')" type="success" @click="jiuzhenqiandaoCrossAddOrUpdateHandler(scope.row,'cross','','','','')">
 							<i class="iconfont icon-dingdan3"></i>
 							签到
+						</el-button>
+						<el-button class="retry_btn" type="warning" @click="retryClick(scope.row.id)" v-if="scope.row.status === 2">
+							<i class="iconfont icon-zhongxin"></i>
+							重新发送
 						</el-button>
 					</template>
 				</el-table-column>
@@ -276,6 +309,36 @@
 				data: ids.value
 			}).then(res => {
 				context?.$toolUtil.message('删除成功', 'success',()=>{
+					getList()
+				})
+			})
+		}).catch(_ => {})
+	}
+	//重新发送
+	const retryClick = (id) => {
+		let ids = ref([])
+		if (id) {
+			ids.value = [id]
+		} else {
+			if (selRows.value.length) {
+				for (let x in selRows.value) {
+					ids.value.push(selRows.value[x].id)
+				}
+			} else {
+				return false
+			}
+		}
+		ElMessageBox.confirm(`是否重新发送选中${formName}`, '提示', {
+			confirmButtonText: '是',
+			cancelButtonText: '否',
+			type: 'warning',
+		}).then(() => {
+			context.$http({
+				url: `${tableName}/retry`,
+				method: 'post',
+				data: ids.value
+			}).then(res => {
+				context?.$toolUtil.message('重新发送成功', 'success',()=>{
 					getList()
 				})
 			})

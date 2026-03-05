@@ -63,14 +63,15 @@ public class JiuzhentongzhiController {
     public R page(@RequestParam Map<String, Object> params,JiuzhentongzhiEntity jiuzhentongzhi,
                                                                                                                                                     HttpServletRequest request){
                     String tableName = request.getSession().getAttribute("tableName").toString();
-                                                                        if(tableName.equals("yisheng")) {
+                    // 只有医生和用户需要过滤，管理员可以查看所有
+                    if(tableName.equals("yisheng")) {
                     jiuzhentongzhi.setYishengzhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                                                                     if(tableName.equals("yonghu")) {
                     jiuzhentongzhi.setZhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                         EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
-                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                 
         
         
         PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, jiuzhentongzhi), params), params));
@@ -188,6 +189,24 @@ public class JiuzhentongzhiController {
     @SysLog("删除就诊通知")
     public R delete(@RequestBody Long[] ids){
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
+        return R.ok();
+    }
+    
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送通知")
+    public R retry(@RequestBody Long[] ids, HttpServletRequest request){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null) {
+                // 重置通知状态为待发送
+                notification.setStatus(0);
+                notification.setRetryCount(0);
+                jiuzhentongzhiService.updateById(notification);
+            }
+        }
         return R.ok();
     }
     
