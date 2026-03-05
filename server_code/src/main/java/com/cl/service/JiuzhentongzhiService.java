@@ -2,13 +2,12 @@ package com.cl.service;
 
 import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.baomidou.mybatisplus.service.IService;
-import com.cl.utils.PageUtils;
 import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.view.JiuzhentongzhiView;
+import com.cl.utils.PageUtils;
+
 import java.util.List;
 import java.util.Map;
-import org.apache.ibatis.annotations.Param;
-import com.cl.entity.view.JiuzhentongzhiView;
-
 
 /**
  * 就诊通知
@@ -21,12 +20,10 @@ public interface JiuzhentongzhiService extends IService<JiuzhentongzhiEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
     
-   	List<JiuzhentongzhiView> selectListView(Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   	JiuzhentongzhiView selectView(@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   	PageUtils queryPage(Map<String, Object> params,Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   
-}
+    PageUtils queryPage(Map<String, Object> params, Wrapper<JiuzhentongzhiEntity> wrapper);
+    
+    List<JiuzhentongzhiView> selectListView(Wrapper<JiuzhentongzhiEntity> wrapper);
+    
+    JiuzhentongzhiView selectView(Wrapper<JiuzhentongzhiEntity> wrapper);
 
+}
