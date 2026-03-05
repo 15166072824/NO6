@@ -47,8 +47,6 @@ public class JiuzhentongzhiServiceImpl extends ServiceImpl<JiuzhentongzhiDao, Ji
 	public JiuzhentongzhiView selectView(Wrapper<JiuzhentongzhiEntity> wrapper) {
 		return baseMapper.selectView(wrapper);
 	}
-	
-	
 
 
 }

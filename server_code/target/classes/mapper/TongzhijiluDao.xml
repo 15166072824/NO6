@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="jihuafasongshijian" column="jihuafasongshijian"/>
+        <result property="shijifasongshijian" column="shijifasongshijian"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="jieshouzhuangtai" column="jieshouzhuangtai"/>
+        <result property="jieshoushijian" column="jieshoushijian"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+
+		SELECT  tongzhijilu.*,
+				CASE 
+					WHEN tongzhileixing = 1 THEN '预约成功通知'
+					WHEN tongzhileixing = 2 THEN '就诊前24小时提醒'
+					WHEN tongzhileixing = 3 THEN '就诊前1小时提醒'
+					WHEN tongzhileixing = 4 THEN '就诊当天提醒'
+					ELSE '未知类型'
+				END as tongzhileixingValue,
+				CASE 
+					WHEN fasongzhuangtai = 0 THEN '待发送'
+					WHEN fasongzhuangtai = 1 THEN '发送成功'
+					WHEN fasongzhuangtai = 2 THEN '发送失败'
+					ELSE '未知状态'
+				END as fasongzhuangtaiValue,
+				CASE 
+					WHEN jieshouzhuangtai = 0 THEN '未接收'
+					WHEN jieshouzhuangtai = 1 THEN '已接收'
+					WHEN jieshouzhuangtai = 2 THEN '已读'
+					ELSE '未知状态'
+				END as jieshouzhuangtaiValue
+		FROM tongzhijilu  tongzhijilu         
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+		SELECT  tongzhijilu.*,
+				CASE 
+					WHEN tongzhileixing = 1 THEN '预约成功通知'
+					WHEN tongzhileixing = 2 THEN '就诊前24小时提醒'
+					WHEN tongzhileixing = 3 THEN '就诊前1小时提醒'
+					WHEN tongzhileixing = 4 THEN '就诊当天提醒'
+					ELSE '未知类型'
+				END as tongzhileixingValue,
+				CASE 
+					WHEN fasongzhuangtai = 0 THEN '待发送'
+					WHEN fasongzhuangtai = 1 THEN '发送成功'
+					WHEN fasongzhuangtai = 2 THEN '发送失败'
+					ELSE '未知状态'
+				END as fasongzhuangtaiValue,
+				CASE 
+					WHEN jieshouzhuangtai = 0 THEN '未接收'
+					WHEN jieshouzhuangtai = 1 THEN '已接收'
+					WHEN jieshouzhuangtai = 2 THEN '已读'
+					ELSE '未知状态'
+				END as jieshouzhuangtaiValue
+		FROM tongzhijilu  tongzhijilu <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+
+
+</mapper>
