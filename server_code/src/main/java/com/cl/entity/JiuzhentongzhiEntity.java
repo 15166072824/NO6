@@ -217,5 +217,23 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
 	}
+	
+	/**
+	 * 发送状态
+	 */
+	private String songzhizhuangtai;
+
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSongzhizhuangtai(String songzhizhuangtai) {
+		this.songzhizhuangtai = songzhizhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getSongzhizhuangtai() {
+		return songzhizhuangtai;
+	}
 
 }

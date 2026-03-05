@@ -25,15 +25,18 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+import com.cl.utils.NotificationService;
 
 /**
  * 医生预约
@@ -47,6 +50,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -149,6 +158,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +170,30 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    private void createAndSendNotifications(YishengyuyueEntity yishengyuyue) {
+        List<String> notificationTypes = Arrays.asList("预约确认通知", "就诊前提醒", "就诊当天提醒");
+        
+        for (String type : notificationTypes) {
+            JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+            notification.setTongzhibianhao(String.valueOf(System.currentTimeMillis() + new Random().nextInt(1000)));
+            notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            notification.setDianhua(yishengyuyue.getDianhua());
+            notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            notification.setTongzhishijian(new Date());
+            notification.setZhanghao(yishengyuyue.getZhanghao());
+            notification.setShouji(yishengyuyue.getShouji());
+            notification.setTongzhibeizhu(type + " - 预约编号: " + yishengyuyue.getYuyuebianhao());
+            notification.setSongzhizhuangtai("待发送");
+            notification.setAddtime(new Date());
+            
+            jiuzhentongzhiService.insert(notification);
+            
+            notificationService.sendNotification(notification);
+        }
     }
 
 
