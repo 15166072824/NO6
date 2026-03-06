@@ -28,6 +28,7 @@ import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -149,6 +153,10 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约提交成功后，立即创建就诊通知
+        jiuzhentongzhiService.createAppointmentNotifications(yishengyuyue.getId(), yishengyuyue);
+        
         return R.ok();
     }
     
@@ -160,6 +168,10 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约提交成功后，立即创建就诊通知
+        jiuzhentongzhiService.createAppointmentNotifications(yishengyuyue.getId(), yishengyuyue);
+        
         return R.ok();
     }
 
@@ -190,6 +202,11 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 审核通过时，自动创建就诊通知
+            if("是".equals(sfsh)) {
+                jiuzhentongzhiService.createAppointmentNotifications(id, yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();

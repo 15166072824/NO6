@@ -55,7 +55,6 @@ public class JiuzhentongzhiController {
 
 
 
-
     /**
      * 后台列表
      */
@@ -70,7 +69,7 @@ public class JiuzhentongzhiController {
                     jiuzhentongzhi.setZhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                         EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
-                                                                                                                                                                                                                                
+                                                                                                                                                                                                        
         
         
         PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, jiuzhentongzhi), params), params));
@@ -140,7 +139,6 @@ public class JiuzhentongzhiController {
     
 
 
-
     /**
      * 后端保存
      */
@@ -178,7 +176,6 @@ public class JiuzhentongzhiController {
     }
 
 
-
     
 
     /**
@@ -195,9 +192,73 @@ public class JiuzhentongzhiController {
 
 
 
+    /**
+     * 获取发送失败的通知列表（管理员后台查看）
+     */
+    @RequestMapping("/failedList")
+    public R failedList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        PageUtils page = jiuzhentongzhiService.getFailedNotifications(params);
+        return R.ok().put("data", page);
+    }
 
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry/{id}")
+    @SysLog("重试发送通知")
+    public R retry(@PathVariable("id") Long id){
+        boolean success = jiuzhentongzhiService.retryNotification(id);
+        if(success) {
+            return R.ok("重试发送成功");
+        } else {
+            return R.error("重试发送失败");
+        }
+    }
 
+    /**
+     * 批量重试发送失败的通知
+     */
+    @RequestMapping("/batchRetry")
+    @SysLog("批量重试发送通知")
+    public R batchRetry(@RequestBody Long[] ids){
+        Map<String, Object> result = jiuzhentongzhiService.batchRetryNotifications(ids);
+        return R.ok().put("data", result);
+    }
 
+    /**
+     * 更新接收状态（用户确认接收/阅读）
+     */
+    @RequestMapping("/updateReceiveStatus")
+    public R updateReceiveStatus(@RequestParam Long id, @RequestParam Integer status){
+        jiuzhentongzhiService.updateReceiveStatus(id, status);
+        return R.ok("更新成功");
+    }
+
+    /**
+     * 手动发送通知
+     */
+    @RequestMapping("/send/{id}")
+    @SysLog("手动发送通知")
+    public R send(@PathVariable("id") Long id){
+        boolean success = jiuzhentongzhiService.sendNotification(id);
+        if(success) {
+            return R.ok("发送成功");
+        } else {
+            return R.error("发送失败");
+        }
+    }
+
+    /**
+     * 根据预约ID获取通知列表
+     */
+    @RequestMapping("/listByYuyueId/{yuyueId}")
+    public R listByYuyueId(@PathVariable("yuyueId") Long yuyueId){
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        ew.eq("yuyueid", yuyueId);
+        ew.orderBy("tongzhileixing", true);
+        List<JiuzhentongzhiView> list = jiuzhentongzhiService.selectListView(ew);
+        return R.ok().put("data", list);
+    }
 
 
 
