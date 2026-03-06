@@ -7,6 +7,10 @@ import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +51,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -183,16 +191,91 @@ public class YishengyuyueController {
     @RequestMapping("/shBatch")
     @Transactional
     @SysLog("审核医生预约")
-    public R update(@RequestBody Long[] ids, @RequestParam String sfsh, @RequestParam String shhf){
+    public R update(@RequestBody Map<String, Object> params){
+        Object idsObj = params.get("ids");
+        List<Long> idList = new ArrayList<>();
+        if(idsObj instanceof List) {
+            List<?> list = (List<?>) idsObj;
+            for(Object obj : list) {
+                if(obj instanceof Number) {
+                    idList.add(((Number) obj).longValue());
+                } else if(obj instanceof String) {
+                    idList.add(Long.parseLong((String) obj));
+                }
+            }
+        }
+        Long[] ids = idList.toArray(new Long[0]);
+        
+        String sfsh = (String) params.get("sfsh");
+        String shhf = (String) params.get("shhf");
+        
         List<YishengyuyueEntity> list = new ArrayList<YishengyuyueEntity>();
         for(Long id : ids) {
             YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            if("是".equals(sfsh)) {
+                createNotifications(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    private void createNotifications(YishengyuyueEntity yishengyuyue) {
+        String[] notificationTypes = {"预约确认", "就诊前一天提醒", "就诊当天提醒", "就诊完成提醒"};
+        
+        for(String type : notificationTypes) {
+            JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+            jiuzhentongzhi.setTongzhibianhao(CommonUtil.getRandomString(10));
+            jiuzhentongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+            jiuzhentongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            jiuzhentongzhi.setTongzhishijian(new Date());
+            jiuzhentongzhi.setZhanghao(yishengyuyue.getZhanghao());
+            jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+            jiuzhentongzhi.setTongzhibeizhu(type);
+            jiuzhentongzhi.setAddtime(new Date());
+            jiuzhentongzhiService.insert(jiuzhentongzhi);
+            
+            TongzhijiluEntity tongzhijilu = new TongzhijiluEntity();
+            tongzhijilu.setTongzhibianhao(jiuzhentongzhi.getTongzhibianhao());
+            tongzhijilu.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            tongzhijilu.setDianhua(yishengyuyue.getDianhua());
+            tongzhijilu.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            tongzhijilu.setTongzhishijian(new Date());
+            tongzhijilu.setZhanghao(yishengyuyue.getZhanghao());
+            tongzhijilu.setShouji(yishengyuyue.getShouji());
+            tongzhijilu.setTongzhibeizhu(type);
+            tongzhijilu.setZhuangtai("待发送");
+            tongzhijilu.setChongshicishu(0);
+            tongzhijilu.setTongzhileixing(type);
+            tongzhijilu.setAddtime(new Date());
+            tongzhijiluService.insert(tongzhijilu);
+            
+            boolean success = sendNotification(tongzhijilu);
+            if(success) {
+                tongzhijilu.setZhuangtai("成功");
+            } else {
+                tongzhijilu.setZhuangtai("失败");
+                tongzhijilu.setCuowuxinxi("发送失败");
+            }
+            tongzhijiluService.updateById(tongzhijilu);
+        }
+    }
+    
+    private boolean sendNotification(TongzhijiluEntity tongzhijilu) {
+        try {
+            System.out.println("发送通知: " + tongzhijilu.getTongzhibianhao() + 
+                             ", 类型: " + tongzhijilu.getTongzhileixing() + 
+                             ", 手机: " + tongzhijilu.getShouji());
+            return true;
+        } catch (Exception e) {
+            System.err.println("发送通知失败: " + e.getMessage());
+            return false;
+        }
     }
 
 

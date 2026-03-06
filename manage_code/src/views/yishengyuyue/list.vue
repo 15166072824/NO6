@@ -175,10 +175,6 @@
 						<el-button class="del_btn" type="danger" @click="delClick(scope.row.id)"  v-if="btnAuth('yishengyuyue','删除')">
 							<i class="iconfont icon-shanchu4"></i>
 							删除						</el-button>
-						<el-button class="cross_btn" v-if="btnAuth('yishengyuyue','通知')" type="success" @click="jiuzhentongzhiCrossAddOrUpdateHandler(scope.row,'cross','是','','','')">
-							<i class="iconfont icon-dingdan3"></i>
-							通知
-						</el-button>
 					</template>
 				</el-table-column>
 			</el-table>
@@ -207,7 +203,6 @@
 				</span>
 			</template>
 		</el-dialog>
-		<jiuzhentongzhiFormModel ref="jiuzhentongzhiFormModelRef" @formModelChange="formModelChange"></jiuzhentongzhiFormModel>
 	</div>
 </template>
 <script setup>
@@ -494,26 +489,6 @@
 			approvalRef.value.approvalClick(params )
 		})
 	}
-	import jiuzhentongzhiFormModel from '@/views/jiuzhentongzhi/formModel'
-	const jiuzhentongzhiFormModelRef = ref(null)
-    const jiuzhentongzhiCrossAddOrUpdateHandler = (row,type,crossOptAudit,crossOptPay,statusColumnName,tips,statusColumnValue) => {
-		if(crossOptAudit=='是'&&row.sfsh!='是') {
-			context?.$toolUtil.message('请审核通过后再操作！','error')
-			return
-		}
-		if(statusColumnName!=''&&!statusColumnName.startsWith("[")) {
-			var obj = row
-			for (var o in obj){
-				if(o==statusColumnName && obj[o]==statusColumnValue){
-					context?.$toolUtil.message(tips,'error')
-					return;
-				}
-			}
-		}
-		nextTick(()=>{
-			jiuzhentongzhiFormModelRef.value.init(row.id,'cross','通知',row,'yishengyuyue',statusColumnName,tips,statusColumnValue)
-		})
-    }
 	//查询审核状态列表
 	const approvalLists = ref([])
 	//初始化
