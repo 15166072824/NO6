@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
+import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -26,8 +27,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +52,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -149,6 +158,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +170,47 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    private void createAndSendNotifications(YishengyuyueEntity yishengyuyue) {
+        String[] reminderTypes = {"预约成功提醒", "就诊前1天提醒", "就诊前2小时提醒", "就诊当天提醒"};
+        String[] reminderContents = {
+            "您已成功预约医生，请准时就诊！",
+            "距离您的就诊还有1天，请做好准备！",
+            "距离您的就诊还有2小时，请提前到达医院！",
+            "今天是您的就诊日期，请按时就诊！"
+        };
+        
+        for (int i = 0; i < reminderTypes.length; i++) {
+            JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+            notification.setTongzhibianhao("TZ" + System.currentTimeMillis() + i);
+            notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            notification.setDianhua(yishengyuyue.getDianhua());
+            notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            notification.setTongzhishijian(new Date());
+            notification.setZhanghao(yishengyuyue.getZhanghao());
+            notification.setShouji(yishengyuyue.getShouji());
+            notification.setTongzhibeizhu(reminderTypes[i]);
+            notification.setFasongzhuangtai("待发送");
+            notification.setChongshicishu(0);
+            
+            jiuzhentongzhiService.insert(notification);
+            
+            TongzhijiluEntity record = new TongzhijiluEntity();
+            record.setTongzhibianhao(notification.getTongzhibianhao());
+            record.setZhanghao(notification.getZhanghao());
+            record.setShouji(notification.getShouji());
+            record.setTongzhineirong(reminderContents[i]);
+            record.setFasongzhuangtai("待发送");
+            record.setChongshicishu(0);
+            record.setAddtime(new Date());
+            
+            tongzhijiluService.insert(record);
+            
+            tongzhijiluService.sendNotification(record);
+        }
     }
 
 
