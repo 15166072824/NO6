@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
+import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -28,6 +29,7 @@ import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +49,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -190,6 +195,17 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 审核通过时，创建通知记录
+            if("是".equals(sfsh)) {
+                tongzhijiluService.createNotificationsForAppointment(
+                    yishengyuyue.getYuyuebianhao(),
+                    yishengyuyue.getZhanghao(),
+                    yishengyuyue.getShouji(),
+                    yishengyuyue.getYishengzhanghao(),
+                    yishengyuyue.getYuyueshijian()
+                );
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
