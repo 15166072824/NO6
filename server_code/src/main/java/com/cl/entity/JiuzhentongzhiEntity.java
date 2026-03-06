@@ -103,6 +103,10 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	private String songfazhuangtai;
+	
+	private Integer chongshicishu;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +220,18 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	public String getSongfazhuangtai() {
+		return songfazhuangtai;
+	}
+	public void setSongfazhuangtai(String songfazhuangtai) {
+		this.songfazhuangtai = songfazhuangtai;
+	}
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
 	}
 
 }
