@@ -103,6 +103,38 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态：0-待发送，1-发送中，2-发送成功，3-发送失败
+	 */
+					
+	private Integer sendStatus;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer retryCount;
+	
+	/**
+	 * 最大重试次数
+	 */
+					
+	private Integer maxRetryCount;
+	
+	/**
+	 * 最后发送时间
+	 */
+				
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 		
+	private Date lastSendTime;
+	
+	/**
+	 * 发送结果信息
+	 */
+					
+	private String sendResult;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +248,66 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSendStatus(Integer sendStatus) {
+		this.sendStatus = sendStatus;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public Integer getSendStatus() {
+		return sendStatus;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setRetryCount(Integer retryCount) {
+		this.retryCount = retryCount;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getRetryCount() {
+		return retryCount;
+	}
+	/**
+	 * 设置：最大重试次数
+	 */
+	public void setMaxRetryCount(Integer maxRetryCount) {
+		this.maxRetryCount = maxRetryCount;
+	}
+	/**
+	 * 获取：最大重试次数
+	 */
+	public Integer getMaxRetryCount() {
+		return maxRetryCount;
+	}
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setLastSendTime(Date lastSendTime) {
+		this.lastSendTime = lastSendTime;
+	}
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getLastSendTime() {
+		return lastSendTime;
+	}
+	/**
+	 * 设置：发送结果信息
+	 */
+	public void setSendResult(String sendResult) {
+		this.sendResult = sendResult;
+	}
+	/**
+	 * 获取：发送结果信息
+	 */
+	public String getSendResult() {
+		return sendResult;
 	}
 
 }

@@ -25,9 +25,12 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationSendService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +50,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    
+    @Autowired
+    private NotificationSendService notificationSendService;
 
 
 
@@ -187,12 +196,48 @@ public class YishengyuyueController {
         List<YishengyuyueEntity> list = new ArrayList<YishengyuyueEntity>();
         for(Long id : ids) {
             YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
+            String oldSfsh = yishengyuyue.getSfsh();
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过且之前未审核通过，则创建并发送通知
+            if ("是".equals(sfsh) && !"是".equals(oldSfsh)) {
+                createAndSendNotifications(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    /**
+     * 创建并发送所有通知
+     */
+    private void createAndSendNotifications(YishengyuyueEntity yuyue) {
+        // 通知类型：预约成功提醒、就诊前1天提醒、就诊前1小时提醒
+        String[] reminderTypes = {"预约成功提醒", "就诊前1天提醒", "就诊前1小时提醒"};
+        
+        for (String reminderType : reminderTypes) {
+            JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+            notification.setTongzhibianhao(CommonUtil.getRandomString(10));
+            notification.setYishengzhanghao(yuyue.getYishengzhanghao());
+            notification.setDianhua(yuyue.getDianhua());
+            notification.setJiuzhenshijian(yuyue.getYuyueshijian());
+            notification.setTongzhishijian(new Date());
+            notification.setZhanghao(yuyue.getZhanghao());
+            notification.setShouji(yuyue.getShouji());
+            notification.setTongzhibeizhu(reminderType);
+            notification.setSendStatus(0); // 待发送
+            notification.setRetryCount(0);
+            notification.setMaxRetryCount(3);
+            notification.setAddtime(new Date());
+            
+            // 保存通知
+            jiuzhentongzhiService.insert(notification);
+            
+            // 立即发送通知
+            notificationSendService.sendNotification(notification);
+        }
     }
 
 
