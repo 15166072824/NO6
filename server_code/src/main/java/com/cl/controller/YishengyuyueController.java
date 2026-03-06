@@ -26,14 +26,19 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.SyslogEntity;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.SyslogService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+import com.cl.utils.IPUtils;
 
 /**
  * 医生预约
@@ -141,6 +146,11 @@ public class YishengyuyueController {
 
 
 
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private SyslogService syslogService;
+
     /**
      * 后端保存
      */
@@ -149,6 +159,8 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 预约成功后立即发送所有后续提醒
+        sendAllNotifications(yishengyuyue, request);
         return R.ok();
     }
     
@@ -160,7 +172,117 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        // 预约成功后立即发送所有后续提醒
+        sendAllNotifications(yishengyuyue, request);
         return R.ok();
+    }
+
+    /**
+     * 发送所有后续提醒
+     */
+    private void sendAllNotifications(YishengyuyueEntity yishengyuyue, HttpServletRequest request) {
+        try {
+            // 生成通知编号
+            String tongzhibianhao = "TZ" + System.currentTimeMillis();
+            
+            // 发送预约确认通知
+            JiuzhentongzhiEntity confirmNotification = new JiuzhentongzhiEntity();
+            confirmNotification.setTongzhibianhao(tongzhibianhao + "_1");
+            confirmNotification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            confirmNotification.setZhanghao(yishengyuyue.getZhanghao());
+            confirmNotification.setShouji(yishengyuyue.getShouji());
+            confirmNotification.setDianhua(yishengyuyue.getDianhua());
+            confirmNotification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            confirmNotification.setTongzhishijian(new Date());
+            confirmNotification.setTongzhibeizhu("预约成功，您已成功预约医生，就诊时间：" + yishengyuyue.getYuyueshijian());
+            sendNotification(confirmNotification, request);
+            
+            // 发送就诊前一天提醒
+            JiuzhentongzhiEntity dayBeforeNotification = new JiuzhentongzhiEntity();
+            dayBeforeNotification.setTongzhibianhao(tongzhibianhao + "_2");
+            dayBeforeNotification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            dayBeforeNotification.setZhanghao(yishengyuyue.getZhanghao());
+            dayBeforeNotification.setShouji(yishengyuyue.getShouji());
+            dayBeforeNotification.setDianhua(yishengyuyue.getDianhua());
+            dayBeforeNotification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            dayBeforeNotification.setTongzhishijian(new Date());
+            dayBeforeNotification.setTongzhibeizhu("就诊提醒，您明天将在" + yishengyuyue.getYuyueshijian() + "就诊，请提前做好准备");
+            sendNotification(dayBeforeNotification, request);
+            
+            // 发送就诊当天提醒
+            JiuzhentongzhiEntity dayOfNotification = new JiuzhentongzhiEntity();
+            dayOfNotification.setTongzhibianhao(tongzhibianhao + "_3");
+            dayOfNotification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            dayOfNotification.setZhanghao(yishengyuyue.getZhanghao());
+            dayOfNotification.setShouji(yishengyuyue.getShouji());
+            dayOfNotification.setDianhua(yishengyuyue.getDianhua());
+            dayOfNotification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            dayOfNotification.setTongzhishijian(new Date());
+            dayOfNotification.setTongzhibeizhu("就诊提醒，您今天将在" + yishengyuyue.getYuyueshijian() + "就诊，请准时到达医院");
+            sendNotification(dayOfNotification, request);
+        } catch (Exception e) {
+            // 记录发送失败日志
+            SyslogEntity syslog = new SyslogEntity();
+            syslog.setUsername("系统");
+            syslog.setOperation("发送就诊通知失败");
+            syslog.setMethod("YishengyuyueController.sendAllNotifications");
+            syslog.setParams("预约ID: " + yishengyuyue.getId());
+            syslog.setTime(0L);
+            syslog.setIp(IPUtils.getIpAddr(request));
+            syslog.setAddtime(new Date());
+            syslogService.insert(syslog);
+        }
+    }
+
+    /**
+     * 发送通知（包含重试机制）
+     */
+    private boolean sendNotification(JiuzhentongzhiEntity notification, HttpServletRequest request) {
+        int maxRetries = 3;
+        int retryCount = 0;
+        
+        while (retryCount < maxRetries) {
+            try {
+                // 模拟发送通知（实际项目中可能需要调用短信服务、邮件服务等）
+                // 这里仅做保存操作，实际发送逻辑需要根据具体业务实现
+                jiuzhentongzhiService.insert(notification);
+                
+                // 记录发送成功日志
+                SyslogEntity syslog = new SyslogEntity();
+                syslog.setUsername("系统");
+                syslog.setOperation("发送就诊通知成功");
+                syslog.setMethod("YishengyuyueController.sendNotification");
+                syslog.setParams("通知编号: " + notification.getTongzhibianhao());
+                syslog.setTime(0L);
+                syslog.setIp(IPUtils.getIpAddr(request));
+                syslog.setAddtime(new Date());
+                syslogService.insert(syslog);
+                
+                return true;
+            } catch (Exception e) {
+                retryCount++;
+                if (retryCount >= maxRetries) {
+                    // 记录发送失败日志
+                    SyslogEntity syslog = new SyslogEntity();
+                    syslog.setUsername("系统");
+                    syslog.setOperation("发送就诊通知失败");
+                    syslog.setMethod("YishengyuyueController.sendNotification");
+                    syslog.setParams("通知编号: " + notification.getTongzhibianhao() + ", 错误信息: " + e.getMessage());
+                    syslog.setTime(0L);
+                    syslog.setIp(IPUtils.getIpAddr(request));
+                    syslog.setAddtime(new Date());
+                    syslogService.insert(syslog);
+                    return false;
+                }
+                // 重试间隔
+                try {
+                    Thread.sleep(1000 * retryCount);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+        return false;
     }
 
 
