@@ -77,17 +77,38 @@
 		ruleFormRef.value.validate((valid) => {
 			if (valid) {
 				let url = `${tableName.value}/update`
-				context?.$http({
-					url: url,
-					method: 'post',
-					data: approvalForm.value
-				}).then(res => {
-
-					context?.$toolUtil.message('审核成功', 'success', obj => {
-						approvalVisible.value = false
+				
+				if(sfshType.value == 1 && tableName.value == 'yishengyuyue') {
+					let ids = [approvalForm.value.id]
+					let sfsh = type
+					let shhf = approvalForm.value.shhf || ''
+					
+					context?.$http({
+						url: `${tableName.value}/shBatch`,
+						method: 'post',
+						data: {
+							ids: ids,
+							sfsh: sfsh,
+							shhf: shhf
+						}
+					}).then(res => {
+						context?.$toolUtil.message('审核成功', 'success', obj => {
+							approvalVisible.value = false
+						})
+						emit('shChange',type,approvalForm.value)
 					})
-					emit('shChange',type,approvalForm.value)
-				})
+				} else {
+					context?.$http({
+						url: url,
+						method: 'post',
+						data: approvalForm.value
+					}).then(res => {
+						context?.$toolUtil.message('审核成功', 'success', obj => {
+							approvalVisible.value = false
+						})
+						emit('shChange',type,approvalForm.value)
+					})
+				}
 			}
 		})
 	}
