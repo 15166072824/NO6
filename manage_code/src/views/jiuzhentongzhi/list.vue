@@ -36,6 +36,10 @@
 						<i class="iconfont icon-shanchu4"></i>
 						删除
 					</el-button>
+					<el-button class="failed_btn" type="warning" @click="failedListClick()" v-if="btnAuth('jiuzhentongzhi','查看失败通知')">
+						<i class="iconfont icon-warning"></i>
+						查看发送失败
+					</el-button>
 				</div>
 			</div>
 			<el-table
@@ -192,6 +196,7 @@
 		useRoute,
 		useRouter
 	} from 'vue-router'
+	const router = useRouter()
 	import {
 		ElMessageBox
 	} from 'element-plus'
@@ -390,6 +395,10 @@
 		})
     }
 	//初始化
+	const failedListClick = () => {
+		router.push('/index/jiuzhentongzhiFailed')
+	}
+	
 	const init = () => {
 		getList()
 	}
