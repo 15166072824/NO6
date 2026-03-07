@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
+import java.util.Random;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -26,8 +27,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +52,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -142,25 +151,73 @@ public class YishengyuyueController {
 
 
     /**
-     * 后端保存
+     * 后端保存医生预约
+     * 保存成功后立即创建就诊通知和通知记录
      */
     @RequestMapping("/save")
     @SysLog("新增医生预约")
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createNotifications(yishengyuyue);
         return R.ok();
     }
     
     /**
-     * 前端保存
+     * 前端保存医生预约
+     * 保存成功后立即创建就诊通知和通知记录
      */
     @SysLog("新增医生预约")
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    /**
+     * 创建预约成功后的通知
+     * 包括：
+     * 1. 一条就诊通知记录（jiuzhentongzhi表）
+     * 2. 三条通知发送记录（tongzhijilu表），分别是：
+     *    - 预约成功提醒
+     *    - 就诊前一天提醒
+     *    - 就诊前一小时提醒
+     * 所有通知都标记为"待发送"状态，等待定时任务处理
+     * @param yishengyuyue 医生预约实体
+     */
+    private void createNotifications(YishengyuyueEntity yishengyuyue) {
+        Date now = new Date();
+        
+        JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+        jiuzhentongzhi.setTongzhibianhao(String.valueOf(System.currentTimeMillis()));
+        jiuzhentongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+        jiuzhentongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        jiuzhentongzhi.setTongzhishijian(now);
+        jiuzhentongzhi.setZhanghao(yishengyuyue.getZhanghao());
+        jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+        jiuzhentongzhi.setTongzhibeizhu("预约成功提醒");
+        jiuzhentongzhi.setAddtime(now);
+        jiuzhentongzhiService.insert(jiuzhentongzhi);
+        
+        String[] notificationTypes = {"预约成功提醒", "就诊前一天提醒", "就诊前一小时提醒"};
+        for (String type : notificationTypes) {
+            TongzhijiluEntity tongzhijilu = new TongzhijiluEntity();
+            tongzhijilu.setJilubianhao(String.valueOf(System.currentTimeMillis() + new Random().nextInt(1000)));
+            tongzhijilu.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            tongzhijilu.setDianhua(yishengyuyue.getDianhua());
+            tongzhijilu.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            tongzhijilu.setZhanghao(yishengyuyue.getZhanghao());
+            tongzhijilu.setShouji(yishengyuyue.getShouji());
+            tongzhijilu.setTongzhineirong(type);
+            tongzhijilu.setSongzhuangtai("待发送");
+            tongzhijilu.setSongcishu(0);
+            tongzhijilu.setZuohoushijian(now);
+            tongzhijilu.setAddtime(now);
+            tongzhijiluService.insert(tongzhijilu);
+        }
     }
 
 

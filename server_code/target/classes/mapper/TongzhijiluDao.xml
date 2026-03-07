@@ -1,30 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
+<!-- =============================================
+     文件名: TongzhijiluDao.xml
+     功能: 通知记录表MyBatis映射文件
+     用途: 定义通知记录实体与数据库表的映射关系及查询语句
+     作者: 系统自动生成
+     日期: 2025-03-27
+     ============================================= -->
+
 <mapper namespace="com.cl.dao.TongzhijiluDao">
 
-	<!-- 可根据自己的需求，是否要使用 -->
+    <!-- =============================================
+         结果映射配置
+         将数据库查询结果映射到TongzhijiluEntity实体类
+         ============================================= -->
     <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
-        <result property="yuyueid" column="yuyueid"/>
-        <result property="tongzhileixing" column="tongzhileixing"/>
-        <result property="tongzhineirong" column="tongzhineirong"/>
-        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
-        <result property="fasongshijian" column="fasongshijian"/>
-        <result property="zhongshicishu" column="zhongshicishu"/>
-        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
-        <result property="zhanghao" column="zhanghao"/>
+        <result property="jilubianhao" column="jilubianhao"/>
         <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="dianhua" column="dianhua"/>
         <result property="jiuzhenshijian" column="jiuzhenshijian"/>
-        <result property="jihuafasongshijian" column="jihuafasongshijian"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="shouji" column="shouji"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="songzhuangtai" column="songzhuangtai"/>
+        <result property="songcishu" column="songcishu"/>
+        <result property="zuohoushijian" column="zuohoushijian"/>
+        <result property="cuowuxinxi" column="cuowuxinxi"/>
     </resultMap>
 
+    <!-- =============================================
+         查询通知记录列表视图
+         参数: ew - MyBatis-Plus条件构造器
+         返回: TongzhijiluView列表
+         ============================================= -->
     <select id="selectListView"
 		resultType="com.cl.entity.view.TongzhijiluView" >
 
-		SELECT  tongzhijilu.* FROM tongzhijilu  tongzhijilu 	        
+		SELECT  tongzhijilu.* FROM tongzhijilu  tongzhijilu
         <where> 1=1 ${ew.sqlSegment}</where>
 	</select>
-	
+
+    <!-- =============================================
+         查询单条通知记录视图
+         参数: ew - MyBatis-Plus条件构造器
+         返回: 单条TongzhijiluView
+         ============================================= -->
 	<select id="selectView"
 		resultType="com.cl.entity.view.TongzhijiluView" >
 		SELECT * FROM tongzhijilu  tongzhijilu <where> 1=1 ${ew.sqlSegment}</where>
