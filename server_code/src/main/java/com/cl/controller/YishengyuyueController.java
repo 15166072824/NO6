@@ -26,8 +26,10 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +49,8 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -190,6 +194,25 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过，自动发送就诊通知
+            if("是".equals(sfsh)) {
+                JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+                jiuzhentongzhi.setTongzhibianhao(System.currentTimeMillis() + "");
+                jiuzhentongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+                jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+                jiuzhentongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+                jiuzhentongzhi.setTongzhishijian(new Date());
+                jiuzhentongzhi.setZhanghao(yishengyuyue.getZhanghao());
+                jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+                jiuzhentongzhi.setTongzhibeizhu("预约审核通过，已安排就诊");
+                jiuzhentongzhi.setTongzhizhuangtai("待发送");
+                jiuzhentongzhi.setChongshishu(0);
+                jiuzhentongzhiService.insert(jiuzhentongzhi);
+                
+                // 发送通知
+                sendNotification(jiuzhentongzhi);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
@@ -389,22 +412,53 @@ public class YishengyuyueController {
 
 
     /**
-     * 总数量
-     */
-    @RequestMapping("/count")
-    public R count(@RequestParam Map<String, Object> params,YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-        String tableName = request.getSession().getAttribute("tableName").toString();
-        if(tableName.equals("yisheng")) {
-            yishengyuyue.setYishengzhanghao((String)request.getSession().getAttribute("username"));
-        }
-        if(tableName.equals("yonghu")) {
-            yishengyuyue.setZhanghao((String)request.getSession().getAttribute("username"));
-        }
-        EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
-        int count = yishengyuyueService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yishengyuyue), params), params));
-        return R.ok().put("data", count);
-    }
+	 * 总数量
+	 */
+	@RequestMapping("/count")
+	public R count(@RequestParam Map<String, Object> params,YishengyuyueEntity yishengyuyue, HttpServletRequest request){
+		String tableName = request.getSession().getAttribute("tableName").toString();
+		if(tableName.equals("yisheng")) {
+			yishengyuyue.setYishengzhanghao((String)request.getSession().getAttribute("username"));
+		}
+		if(tableName.equals("yonghu")) {
+			yishengyuyue.setZhanghao((String)request.getSession().getAttribute("username"));
+		}
+		EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
+		int count = yishengyuyueService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yishengyuyue), params), params));
+		return R.ok().put("data", count);
+	}
 
-
+	/**
+	 * 发送通知
+	 */
+	private void sendNotification(JiuzhentongzhiEntity jiuzhentongzhi) {
+		try {
+			// 模拟发送通知的逻辑
+			// 实际项目中，这里可能是调用短信服务、邮件服务或其他通知服务
+			System.out.println("发送通知给用户：" + jiuzhentongzhi.getZhanghao() + "，手机：" + jiuzhentongzhi.getShouji());
+			System.out.println("通知内容：" + jiuzhentongzhi.getTongzhibeizhu());
+			
+			// 模拟发送成功
+			// 实际项目中，这里应该根据服务返回的结果判断发送是否成功
+			boolean sendSuccess = true;
+			
+			if (sendSuccess) {
+				jiuzhentongzhi.setTongzhizhuangtai("已发送");
+			} else {
+				// 发送失败，记录错误信息
+				jiuzhentongzhi.setTongzhizhuangtai("发送失败");
+				jiuzhentongzhi.setCuowuxinxi("发送通知失败，请稍后重试");
+				jiuzhentongzhi.setChongshishu(jiuzhentongzhi.getChongshishu() + 1);
+			}
+		} catch (Exception e) {
+			// 发送过程中出现异常，记录错误信息
+			jiuzhentongzhi.setTongzhizhuangtai("发送失败");
+			jiuzhentongzhi.setCuowuxinxi(e.getMessage());
+			jiuzhentongzhi.setChongshishu(jiuzhentongzhi.getChongshishu() + 1);
+		} finally {
+			// 更新通知状态
+			jiuzhentongzhiService.updateById(jiuzhentongzhi);
+		}
+	}
 
 }
