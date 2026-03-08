@@ -32,16 +32,29 @@
 					</el-input>
 				</div>
 			</div>
+			<div class="search_view">
+				<div class="search_label">
+					发送状态：
+				</div>
+				<div class="search_box">
+					<el-select class="search_inp" v-model="searchQuery.fasongzhuangtai" placeholder="发送状态" clearable>
+						<el-option label="待发送" :value="0"></el-option>
+						<el-option label="发送成功" :value="1"></el-option>
+						<el-option label="发送失败" :value="2"></el-option>
+					</el-select>
+				</div>
+			</div>
 			<div class="search_btn_view">
 				<el-button class="search_btn" type="primary" @click="searchClick">搜索</el-button>
 				<el-button class="add_btn" type="success" v-if="btnAuth('jiuzhentongzhi','新增')" @click="addClick">新增</el-button>
+				<el-button class="batch_retry_btn" type="warning" v-if="btnAuth('jiuzhentongzhi','批量重试')" @click="batchRetryClick">批量重试</el-button>
 			</div>
 		</el-form>
 		<div class="page_list">
 			<div class="data_box">
                 <div class="table_view">
 					<el-table v-loading="listLoading" class="data_table" :data="list" border :row-style="{'cursor':'pointer'}"
-						@row-click="tableDetailClick" :stripe='true'>
+						@row-click="tableDetailClick" @selection-change="handleSelectionChange" :stripe='true'>
 						<el-table-column :resizable='true' align="left" header-align="left" type="selection" width="55" />
 						<el-table-column label="序号" width="120" :resizable='true' align="left" header-align="left">
 							<template #default="scope">{{ (listQuery.page-1)*listQuery.limit+scope.$index + 1}}</template>
@@ -81,9 +94,54 @@
 								{{scope.row.shouji}}
 							</template>
 						</el-table-column>
-						<el-table-column label="通知备注" :resizable='true' align="left" header-align="left">
+						<el-table-column label="通知类型" :resizable='true' align="left" header-align="left">
 							<template #default="scope">
-								{{scope.row.tongzhibeizhu}}
+								<el-tag v-if="scope.row.tongzhileixing == 1" type="success">预约成功</el-tag>
+								<el-tag v-else-if="scope.row.tongzhileixing == 2" type="warning">前一天提醒</el-tag>
+								<el-tag v-else-if="scope.row.tongzhileixing == 3" type="danger">当天提醒</el-tag>
+								<el-tag v-else>未知</el-tag>
+							</template>
+						</el-table-column>
+						<el-table-column label="发送状态" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								<el-tag v-if="scope.row.fasongzhuangtai == 0" type="info">待发送</el-tag>
+								<el-tag v-else-if="scope.row.fasongzhuangtai == 1" type="success">发送成功</el-tag>
+								<el-tag v-else-if="scope.row.fasongzhuangtai == 2" type="danger">发送失败</el-tag>
+							</template>
+						</el-table-column>
+						<el-table-column label="接收状态" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								<el-tag v-if="scope.row.jieshouzhuangtai == 0" type="info">未接收</el-tag>
+								<el-tag v-else-if="scope.row.jieshouzhuangtai == 1" type="warning">已接收</el-tag>
+								<el-tag v-else-if="scope.row.jieshouzhuangtai == 2" type="success">已读</el-tag>
+							</template>
+						</el-table-column>
+						<el-table-column label="重试次数" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								{{scope.row.chongshicishu || 0}}
+							</template>
+						</el-table-column>
+						<el-table-column label="失败原因" :resizable='true' align="left" header-align="left" show-overflow-tooltip>
+							<template #default="scope">
+								{{scope.row.shibaiyuanyin || '-'}}
+							</template>
+						</el-table-column>
+						<el-table-column label="操作" :resizable='true' align="left" header-align="left" width="180">
+							<template #default="scope">
+								<el-button 
+									size="small" 
+									type="primary" 
+									v-if="scope.row.fasongzhuangtai == 2 && btnAuth('jiuzhentongzhi','重试')"
+									@click.stop="retryClick(scope.row)">
+									重试
+								</el-button>
+								<el-button 
+									size="small" 
+									type="success" 
+									v-if="btnAuth('jiuzhentongzhi','标记已读')"
+									@click.stop="markReadClick(scope.row)">
+									标记已读
+								</el-button>
 							</template>
 						</el-table-column>
 					</el-table>
@@ -124,6 +182,10 @@
     import {
         useStore
     } from 'vuex';
+    import {
+        ElMessage,
+        ElMessageBox
+    } from 'element-plus';
     const store = useStore()
     const user = computed(()=>store.getters['user/session'])
 	const context = getCurrentInstance()?.appContext.config.globalProperties;
@@ -143,6 +205,7 @@
 	})
 	const total = ref(0)
 	const listLoading = ref(false)
+	const selectedRows = ref([])
 	//权限验证
 	const btnAuth = (e,a)=>{
 		if(centerType.value){
@@ -188,6 +251,9 @@
 		if(searchQuery.value.zhanghao&&searchQuery.value.zhanghao!=''){
 			params.zhanghao = '%' + searchQuery.value.zhanghao + '%'
 		}
+		if(searchQuery.value.fasongzhuangtai !== undefined && searchQuery.value.fasongzhuangtai !== ''){
+			params.fasongzhuangtai = searchQuery.value.fasongzhuangtai
+		}
 		context?.$http({
 			url: `${tableName}/${centerType.value?'page':'list'}`,
 			method: 'get',
@@ -222,6 +288,79 @@
 		preViewUrl.value = url
 		preViewVisible.value = true
 	}
+
+	// 选择行变化
+	const handleSelectionChange = (selection) => {
+		selectedRows.value = selection
+	}
+
+	// 重试发送
+	const retryClick = (row) => {
+		ElMessageBox.confirm('确定要重试发送该通知吗？', '提示', {
+			confirmButtonText: '确定',
+			cancelButtonText: '取消',
+			type: 'warning'
+		}).then(() => {
+			context?.$http({
+				url: `${tableName}/retry/${row.id}`,
+				method: 'get'
+			}).then(res => {
+				if(res.data.code === 0) {
+					ElMessage.success('重试发送成功')
+					getList()
+				} else {
+					ElMessage.error(res.data.msg || '重试发送失败')
+				}
+			})
+		})
+	}
+
+	// 批量重试
+	const batchRetryClick = () => {
+		if(selectedRows.value.length === 0) {
+			ElMessage.warning('请选择要重试的通知')
+			return
+		}
+		const ids = selectedRows.value.filter(row => row.fasongzhuangtai === 2).map(row => row.id)
+		if(ids.length === 0) {
+			ElMessage.warning('选中的通知中没有发送失败的通知')
+			return
+		}
+		ElMessageBox.confirm(`确定要批量重试发送 ${ids.length} 条通知吗？`, '提示', {
+			confirmButtonText: '确定',
+			cancelButtonText: '取消',
+			type: 'warning'
+		}).then(() => {
+			context?.$http({
+				url: `${tableName}/retryBatch`,
+				method: 'post',
+				data: ids
+			}).then(res => {
+				if(res.data.code === 0) {
+					ElMessage.success(res.data.msg || '批量重试发送成功')
+					getList()
+				} else {
+					ElMessage.error(res.data.msg || '批量重试发送失败')
+				}
+			})
+		})
+	}
+
+	// 标记已读
+	const markReadClick = (row) => {
+		context?.$http({
+			url: `${tableName}/updateReceiveStatus/${row.id}?status=2`,
+			method: 'get'
+		}).then(res => {
+			if(res.data.code === 0) {
+				ElMessage.success('标记已读成功')
+				getList()
+			} else {
+				ElMessage.error(res.data.msg || '标记已读失败')
+			}
+		})
+	}
+
 	const init = async() => {
 		if(route.query.centerType){
 			centerType.value = true

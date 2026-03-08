@@ -25,9 +25,9 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.JiuzhentongzhiEntity;
-import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +47,9 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -70,12 +73,13 @@ public class JiuzhentongzhiController {
                     jiuzhentongzhi.setZhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                         EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
-                                                                                                                                                                                                                                
+                                                                                                                                                                                                        
         
         
         PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, jiuzhentongzhi), params), params));
         return R.ok().put("data", page);
     }
+
 
 
 
@@ -103,7 +107,7 @@ public class JiuzhentongzhiController {
     public R list( JiuzhentongzhiEntity jiuzhentongzhi){
        	EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
       	ew.allEq(MPUtil.allEQMapPre( jiuzhentongzhi, "jiuzhentongzhi")); 
-        return R.ok().put("data", jiuzhentongzhiService.selectListView(ew));
+        return R.ok().put("data", jiuzhentongzhiService.selectList(ew));
     }
 
 	 /**
@@ -113,7 +117,7 @@ public class JiuzhentongzhiController {
     public R query(JiuzhentongzhiEntity jiuzhentongzhi){
         EntityWrapper< JiuzhentongzhiEntity> ew = new EntityWrapper< JiuzhentongzhiEntity>();
  		ew.allEq(MPUtil.allEQMapPre( jiuzhentongzhi, "jiuzhentongzhi")); 
-		JiuzhentongzhiView jiuzhentongzhiView =  jiuzhentongzhiService.selectView(ew);
+		JiuzhentongzhiEntity jiuzhentongzhiView =  jiuzhentongzhiService.selectOne(ew);
 		return R.ok("查询就诊通知成功").put("data", jiuzhentongzhiView);
     }
 	
@@ -123,7 +127,6 @@ public class JiuzhentongzhiController {
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
         JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
-		jiuzhentongzhi = jiuzhentongzhiService.selectView(new EntityWrapper<JiuzhentongzhiEntity>().eq("id", id));
         return R.ok().put("data", jiuzhentongzhi);
     }
 
@@ -134,7 +137,6 @@ public class JiuzhentongzhiController {
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
         JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
-		jiuzhentongzhi = jiuzhentongzhiService.selectView(new EntityWrapper<JiuzhentongzhiEntity>().eq("id", id));
         return R.ok().put("data", jiuzhentongzhi);
     }
     
@@ -191,10 +193,70 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
-	
+	/**
+     * 更新接收状态
+     */
+    @RequestMapping("/updateReceiveStatus/{id}")
+    @SysLog("更新接收状态")
+    public R updateReceiveStatus(@PathVariable("id") Long id, @RequestParam Integer status){
+        notificationService.updateReceiveStatus(id, status);
+        return R.ok();
+    }
 
+    /**
+     * 手动重试发送通知
+     */
+    @RequestMapping("/retry/{id}")
+    @SysLog("手动重试发送通知")
+    public R retryNotification(@PathVariable("id") Long id){
+        try {
+            notificationService.manualRetry(id);
+            return R.ok("重试发送成功");
+        } catch (Exception e) {
+            return R.error("重试发送失败：" + e.getMessage());
+        }
+    }
 
+    /**
+     * 批量重试发送失败的通知
+     */
+    @RequestMapping("/retryBatch")
+    @SysLog("批量重试发送通知")
+    public R retryBatch(@RequestBody Long[] ids){
+        int successCount = 0;
+        int failCount = 0;
+        for(Long id : ids) {
+            try {
+                notificationService.manualRetry(id);
+                successCount++;
+            } catch (Exception e) {
+                failCount++;
+            }
+        }
+        return R.ok("成功：" + successCount + "，失败：" + failCount);
+    }
 
+    /**
+     * 获取发送失败的通知列表
+     */
+    @RequestMapping("/failedList")
+    public R failedList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        ew.eq("fasongzhuangtai", 2);  // 发送失败
+        PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(ew, params), params));
+        return R.ok().put("data", page);
+    }
+
+    /**
+     * 获取待发送的通知列表
+     */
+    @RequestMapping("/pendingList")
+    public R pendingList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        ew.eq("fasongzhuangtai", 0);  // 待发送
+        PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(ew, params), params));
+        return R.ok().put("data", page);
+    }
 
 
 
