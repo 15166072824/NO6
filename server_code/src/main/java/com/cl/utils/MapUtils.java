@@ -2,7 +2,6 @@ package com.cl.utils;
 
 import java.util.HashMap;
 
-
 /**
  * Map工具类
  */

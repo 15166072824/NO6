@@ -25,9 +25,9 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
-import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +47,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -70,12 +73,13 @@ public class YishengyuyueController {
                     yishengyuyue.setZhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                                                                                 EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
-                                                                                                                                                                                                                        
+                                                                                                                                                                                                        
         
         
         PageUtils page = yishengyuyueService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yishengyuyue), params), params));
         return R.ok().put("data", page);
     }
+
 
 
 
@@ -103,7 +107,7 @@ public class YishengyuyueController {
     public R list( YishengyuyueEntity yishengyuyue){
        	EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
       	ew.allEq(MPUtil.allEQMapPre( yishengyuyue, "yishengyuyue")); 
-        return R.ok().put("data", yishengyuyueService.selectListView(ew));
+        return R.ok().put("data", yishengyuyueService.selectList(ew));
     }
 
 	 /**
@@ -113,7 +117,7 @@ public class YishengyuyueController {
     public R query(YishengyuyueEntity yishengyuyue){
         EntityWrapper< YishengyuyueEntity> ew = new EntityWrapper< YishengyuyueEntity>();
  		ew.allEq(MPUtil.allEQMapPre( yishengyuyue, "yishengyuyue")); 
-		YishengyuyueView yishengyuyueView =  yishengyuyueService.selectView(ew);
+		YishengyuyueEntity yishengyuyueView =  yishengyuyueService.selectOne(ew);
 		return R.ok("查询医生预约成功").put("data", yishengyuyueView);
     }
 	
@@ -123,7 +127,6 @@ public class YishengyuyueController {
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
         YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
-		yishengyuyue = yishengyuyueService.selectView(new EntityWrapper<YishengyuyueEntity>().eq("id", id));
         return R.ok().put("data", yishengyuyue);
     }
 
@@ -134,7 +137,6 @@ public class YishengyuyueController {
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
         YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
-		yishengyuyue = yishengyuyueService.selectView(new EntityWrapper<YishengyuyueEntity>().eq("id", id));
         return R.ok().put("data", yishengyuyue);
     }
     
@@ -183,13 +185,23 @@ public class YishengyuyueController {
     @RequestMapping("/shBatch")
     @Transactional
     @SysLog("审核医生预约")
-    public R update(@RequestBody Long[] ids, @RequestParam String sfsh, @RequestParam String shhf){
+    public R shBatch(@RequestBody Long[] ids, @RequestParam String sfsh, @RequestParam String shhf){
         List<YishengyuyueEntity> list = new ArrayList<YishengyuyueEntity>();
         for(Long id : ids) {
             YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+
+            // 如果审核通过，立即创建所有通知
+            if("是".equals(sfsh)) {
+                try {
+                    notificationService.createAllNotifications(id);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // 通知创建失败不影响审核流程，记录日志即可
+                }
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
@@ -230,7 +242,7 @@ public class YishengyuyueController {
 		if(tableName.equals("yonghu")) {
             ew.eq("zhanghao", (String)request.getSession().getAttribute("username"));
 		}
-        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectValue(params, ew));
+        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectMaps(ew));
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {
@@ -282,7 +294,7 @@ public class YishengyuyueController {
         }
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
-            List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectValue(params, ew));
+            List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectMaps(ew));
             for(Map<String, Object> m : result) {
                 for(String k : m.keySet()) {
                     if(m.get(k) instanceof Date) {
@@ -312,7 +324,7 @@ public class YishengyuyueController {
         if(tableName.equals("yonghu")) {
             ew.eq("zhanghao", (String)request.getSession().getAttribute("username"));
         }
-        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectTimeStatValue(params, ew));
+        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectMaps(ew));
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {
@@ -345,7 +357,7 @@ public class YishengyuyueController {
         }
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
-            List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectTimeStatValue(params, ew));
+            List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectMaps(ew));
             for(Map<String, Object> m : result) {
                 for(String k : m.keySet()) {
                     if(m.get(k) instanceof Date) {
@@ -373,7 +385,7 @@ public class YishengyuyueController {
         if(tableName.equals("yonghu")) {
             ew.eq("zhanghao", (String)request.getSession().getAttribute("username"));
         }
-        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectGroup(params, ew));
+        List<Map<String, Object>> result = MPUtil.snakeListToCamel(yishengyuyueService.selectMaps(ew));
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {
@@ -384,7 +396,6 @@ public class YishengyuyueController {
         }
         return R.ok().put("data", result);
     }
-
 
 
 

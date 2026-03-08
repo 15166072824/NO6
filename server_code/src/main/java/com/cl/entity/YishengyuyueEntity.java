@@ -54,25 +54,25 @@ public class YishengyuyueEntity<T> implements Serializable {
 	/**
 	 * 预约编号
 	 */
-					
+				
 	private String yuyuebianhao;
 	
 	/**
 	 * 医生账号
 	 */
-					
+				
 	private String yishengzhanghao;
 	
 	/**
 	 * 电话
 	 */
-					
+				
 	private String dianhua;
 	
 	/**
 	 * 预约时间
 	 */
-				
+			
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat 		
 	private Date yuyueshijian;
@@ -80,31 +80,31 @@ public class YishengyuyueEntity<T> implements Serializable {
 	/**
 	 * 账号
 	 */
-					
+				
 	private String zhanghao;
 	
 	/**
 	 * 手机
 	 */
-					
+				
 	private String shouji;
 	
 	/**
 	 * 预约备注
 	 */
-					
+				
 	private String yuyuebeizhu;
 	
 	/**
 	 * 是否审核
 	 */
-					
+				
 	private String sfsh;
 	
 	/**
 	 * 回复内容
 	 */
-					
+				
 	private String shhf;
 	
 
