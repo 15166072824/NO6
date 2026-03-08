@@ -47,6 +47,9 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+    
+    @Autowired
+    private com.cl.service.NotificationService notificationService;
 
 
 
@@ -189,6 +192,44 @@ public class JiuzhentongzhiController {
     public R delete(@RequestBody Long[] ids){
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
+    }
+    
+    /**
+     * 获取失败的通知列表
+     */
+    @RequestMapping("/failed")
+    public R getFailedNotifications(){
+        return R.ok().put("data", notificationService.getFailedNotifications());
+    }
+    
+    /**
+     * 手动重试通知
+     */
+    @RequestMapping("/retry/{id}")
+    @SysLog("重试发送通知")
+    public R retryNotification(@PathVariable("id") Long id){
+        boolean success = notificationService.retryNotification(id);
+        if(success){
+            return R.ok("通知重试发送成功");
+        } else {
+            return R.error("通知重试发送失败");
+        }
+    }
+    
+    /**
+     * 批量重试通知
+     */
+    @RequestMapping("/retryBatch")
+    @Transactional
+    @SysLog("批量重试发送通知")
+    public R retryNotificationBatch(@RequestBody Long[] ids){
+        int successCount = 0;
+        for(Long id : ids){
+            if(notificationService.retryNotification(id)){
+                successCount++;
+            }
+        }
+        return R.ok("成功重试" + successCount + "个通知").put("successCount", successCount);
     }
     
 	

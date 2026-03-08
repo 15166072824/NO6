@@ -47,6 +47,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private com.cl.service.NotificationService notificationService;
 
 
 
@@ -146,9 +149,11 @@ public class YishengyuyueController {
      */
     @RequestMapping("/save")
     @SysLog("新增医生预约")
+    @Transactional
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        notificationService.createAllNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -157,9 +162,11 @@ public class YishengyuyueController {
      */
     @SysLog("新增医生预约")
     @RequestMapping("/add")
+    @Transactional
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        notificationService.createAllNotifications(yishengyuyue);
         return R.ok();
     }
 

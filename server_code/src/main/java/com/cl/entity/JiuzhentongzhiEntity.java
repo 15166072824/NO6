@@ -103,6 +103,43 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知状态：0-待发送，1-已发送，2-发送失败
+	 */
+	private Integer tongzhizhuangtai;
+	
+	/**
+	 * 发送状态：0-未接收，1-已接收
+	 */
+	private Integer fasongzhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+	private Integer chongshicishu;
+	
+	/**
+	 * 最后发送时间
+	 */
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date zuihoufasongshijian;
+	
+	/**
+	 * 关联预约ID
+	 */
+	private Long yuyueid;
+	
+	/**
+	 * 通知类型：1-预约成功通知，2-就诊前1天提醒，3-就诊前2小时提醒
+	 */
+	private Integer tongzhileixing;
+	
+	/**
+	 * 失败原因
+	 */
+	private String shibaiyuanyin;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +253,97 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	
+	/**
+	 * 设置：通知状态
+	 */
+	public void setTongzhizhuangtai(Integer tongzhizhuangtai) {
+		this.tongzhizhuangtai = tongzhizhuangtai;
+	}
+	/**
+	 * 获取：通知状态
+	 */
+	public Integer getTongzhizhuangtai() {
+		return tongzhizhuangtai;
+	}
+	
+	/**
+	 * 设置：发送状态
+	 */
+	public void setFasongzhuangtai(Integer fasongzhuangtai) {
+		this.fasongzhuangtai = fasongzhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public Integer getFasongzhuangtai() {
+		return fasongzhuangtai;
+	}
+	
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setZuihoufasongshijian(Date zuihoufasongshijian) {
+		this.zuihoufasongshijian = zuihoufasongshijian;
+	}
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getZuihoufasongshijian() {
+		return zuihoufasongshijian;
+	}
+	
+	/**
+	 * 设置：关联预约ID
+	 */
+	public void setYuyueid(Long yuyueid) {
+		this.yuyueid = yuyueid;
+	}
+	/**
+	 * 获取：关联预约ID
+	 */
+	public Long getYuyueid() {
+		return yuyueid;
+	}
+	
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhileixing(Integer tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public Integer getTongzhileixing() {
+		return tongzhileixing;
+	}
+	
+	/**
+	 * 设置：失败原因
+	 */
+	public void setShibaiyuanyin(String shibaiyuanyin) {
+		this.shibaiyuanyin = shibaiyuanyin;
+	}
+	/**
+	 * 获取：失败原因
+	 */
+	public String getShibaiyuanyin() {
+		return shibaiyuanyin;
 	}
 
 }
