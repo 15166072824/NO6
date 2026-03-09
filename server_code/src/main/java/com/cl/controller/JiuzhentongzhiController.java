@@ -191,7 +191,50 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送通知")
+    public R retry(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectById(id);
+            if(jiuzhentongzhi != null) {
+                // 重置重试次数
+                jiuzhentongzhi.setChongshishu(jiuzhentongzhi.getChongshishu() + 1);
+                jiuzhentongzhi.setTongzhizhuangtai("待发送");
+                
+                try {
+                    // 模拟发送通知的逻辑
+                    System.out.println("重新发送通知给用户：" + jiuzhentongzhi.getZhanghao() + "，手机：" + jiuzhentongzhi.getShouji());
+                    System.out.println("通知内容：" + jiuzhentongzhi.getTongzhibeizhu());
+                    
+                    // 模拟发送成功
+                    boolean sendSuccess = true;
+                    
+                    if (sendSuccess) {
+                        jiuzhentongzhi.setTongzhizhuangtai("已发送");
+                        jiuzhentongzhi.setCuowuxinxi(null);
+                    } else {
+                        // 发送失败，记录错误信息
+                        jiuzhentongzhi.setTongzhizhuangtai("发送失败");
+                        jiuzhentongzhi.setCuowuxinxi("发送通知失败，请稍后重试");
+                    }
+                } catch (Exception e) {
+                    // 发送过程中出现异常，记录错误信息
+                    jiuzhentongzhi.setTongzhizhuangtai("发送失败");
+                    jiuzhentongzhi.setCuowuxinxi(e.getMessage());
+                } finally {
+                    // 更新通知状态
+                    jiuzhentongzhiService.updateById(jiuzhentongzhi);
+                }
+            }
+        }
+        return R.ok();
+    }
+    
 	
+
 
 
 
