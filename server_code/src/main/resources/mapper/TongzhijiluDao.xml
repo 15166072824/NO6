@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="jieshouzhuangtai" column="jieshouzhuangtai"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="jihuafasongshijian" column="jihuafasongshijian"/>
+        <result property="shijifasongshijian" column="shijifasongshijian"/>
+        <result property="jieshoushijian" column="jieshoushijian"/>
+        <result property="chulibeizhu" column="chulibeizhu"/>
+        <result property="chulizhuangtai" column="chulizhuangtai"/>
+    </resultMap>
+
+    <!-- 关联医生预约表的ResultMap -->
+    <resultMap type="com.cl.entity.view.TongzhijiluView" id="tongzhijiluViewMap" extends="tongzhijiluMap">
+        <result property="yuyueYishengzhanghao" column="yuyue_yishengzhanghao"/>
+        <result property="yuyueZhanghao" column="yuyue_zhanghao"/>
+        <result property="yuyueDianhua" column="yuyue_dianhua"/>
+        <result property="yuyueShouji" column="yuyue_shouji"/>
+        <result property="yuyueYuyueshijian" column="yuyue_yuyueshijian"/>
+        <result property="yuyueYuyuebeizhu" column="yuyue_yuyuebeizhu"/>
+        <result property="yuyueSfsh" column="yuyue_sfsh"/>
+        <result property="yuyueShhf" column="yuyue_shhf"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultMap="tongzhijiluViewMap" >
+		SELECT 
+			tongzhijilu.*,
+			yishengyuyue.yishengzhanghao as yuyue_yishengzhanghao,
+			yishengyuyue.zhanghao as yuyue_zhanghao,
+			yishengyuyue.dianhua as yuyue_dianhua,
+			yishengyuyue.shouji as yuyue_shouji,
+			yishengyuyue.yuyueshijian as yuyue_yuyueshijian,
+			yishengyuyue.yuyuebeizhu as yuyue_yuyuebeizhu,
+			yishengyuyue.sfsh as yuyue_sfsh,
+			yishengyuyue.shhf as yuyue_shhf
+		FROM tongzhijilu tongzhijilu
+		LEFT JOIN yishengyuyue yishengyuyue ON tongzhijilu.yuyuebianhao = yishengyuyue.yuyuebianhao
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultMap="tongzhijiluViewMap" >
+		SELECT 
+			tongzhijilu.*,
+			yishengyuyue.yishengzhanghao as yuyue_yishengzhanghao,
+			yishengyuyue.zhanghao as yuyue_zhanghao,
+			yishengyuyue.dianhua as yuyue_dianhua,
+			yishengyuyue.shouji as yuyue_shouji,
+			yishengyuyue.yuyueshijian as yuyue_yuyueshijian,
+			yishengyuyue.yuyuebeizhu as yuyue_yuyuebeizhu,
+			yishengyuyue.sfsh as yuyue_sfsh,
+			yishengyuyue.shhf as yuyue_shhf
+		FROM tongzhijilu tongzhijilu
+		LEFT JOIN yishengyuyue yishengyuyue ON tongzhijilu.yuyuebianhao = yishengyuyue.yuyuebianhao
+		<where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+
+
+</mapper>
