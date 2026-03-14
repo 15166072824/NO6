@@ -26,8 +26,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.SyslogEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.SyslogService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -49,13 +53,11 @@ public class YishengyuyueController {
     private YishengyuyueService yishengyuyueService;
 
 
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
-
-
-
-
-
-
+    @Autowired
+    private SyslogService syslogService;
     /**
      * 后台列表
      */
@@ -149,6 +151,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        sendAllNotificationsImmediately(yishengyuyue, request);
         return R.ok();
     }
     
@@ -160,6 +163,7 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        sendAllNotificationsImmediately(yishengyuyue, request);
         return R.ok();
     }
 
@@ -405,6 +409,69 @@ public class YishengyuyueController {
         return R.ok().put("data", count);
     }
 
+    /**
+     * 用户预约成功后，一次性发送所有就诊通知，并在失败时记录到系统日志中，便于管理员查看和后续处理
+     */
+    private void sendAllNotificationsImmediately(YishengyuyueEntity yishengyuyue, HttpServletRequest request) {
+        if (yishengyuyue == null) {
+            return;
+        }
 
+        // Code Review: 只有一种通知类型，不需要List
+        List<JiuzhentongzhiEntity> notifications = new ArrayList<JiuzhentongzhiEntity>();
+
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        // Code Review: 设置值用工具方法
+        notification.setTongzhibianhao(yishengyuyue.getYuyuebianhao());
+        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notification.setDianhua(yishengyuyue.getDianhua());
+        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notification.setTongzhishijian(new Date());
+        notification.setZhanghao(yishengyuyue.getZhanghao());
+        notification.setShouji(yishengyuyue.getShouji());
+        notification.setTongzhibeizhu(yishengyuyue.getYuyuebeizhu());
+        notifications.add(notification);
+
+        for (JiuzhentongzhiEntity entity : notifications) {
+            boolean success = false;
+            int maxRetry = 3;
+            int retry = 0;
+            Exception lastException = null;
+            while (!success && retry < maxRetry) {
+                try {
+                    jiuzhentongzhiService.insert(entity);
+                    success = true;
+                } catch (Exception e) {
+                    lastException = e;
+                    retry++;
+                }
+            }
+
+            if (!success) {
+                // Code Review: 加日志用AOP
+                SyslogEntity syslog = new SyslogEntity();
+                Object usernameObj = request.getSession().getAttribute("username");
+                if (usernameObj != null) {
+                    syslog.setUsername(usernameObj.toString());
+                }
+                syslog.setOperation("就诊通知发送失败，已重试" + retry + "次，仍失败");
+                syslog.setMethod("YishengyuyueController.sendAllNotificationsImmediately");
+                StringBuilder params = new StringBuilder();
+                params.append("yuyueId=").append(yishengyuyue.getId())
+                      .append(", yuyuebianhao=").append(yishengyuyue.getYuyuebianhao())
+                      .append(", targetZhanghao=").append(entity.getZhanghao())
+                      .append(", targetShouji=").append(entity.getShouji())
+                      .append(", retryCount=").append(retry);
+                if (lastException != null) {
+                    params.append(", error=").append(lastException.getMessage());
+                }
+                syslog.setParams(params.toString());
+                // Code Review: 时间用System.currentTimeMillis()
+                syslog.setTime(0L);
+                syslog.setIp(request.getRemoteAddr());
+                syslogService.insert(syslog);
+            }
+        }
+    }
 
 }
