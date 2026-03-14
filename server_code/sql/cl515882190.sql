@@ -674,3 +674,32 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2025-04-03  9:58:39
+
+--
+-- Table structure for table `notification_log`
+--
+
+DROP TABLE IF EXISTS `notification_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `notification_log` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `addtime` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `notification_id` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知 ID',
+  `notification_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知类型',
+  `recipient_account` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '接收者账号',
+  `recipient_phone` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '接收者手机',
+  `recipient_name` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '接收者姓名',
+  `content` longtext COLLATE utf8mb4_unicode_ci COMMENT '通知内容',
+  `send_status` int(11) DEFAULT '0' COMMENT '发送状态 (0:待发送，1:已发送，-1:发送失败)',
+  `fail_reason` longtext COLLATE utf8mb4_unicode_ci COMMENT '失败原因',
+  `retry_count` int(11) DEFAULT '0' COMMENT '重试次数',
+  `next_retry_time` datetime DEFAULT NULL COMMENT '下次重试时间',
+  `scheduled_time` datetime DEFAULT NULL COMMENT '计划发送时间',
+  `send_time` datetime DEFAULT NULL COMMENT '实际发送时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_notification_id` (`notification_id`),
+  KEY `idx_send_status` (`send_status`),
+  KEY `idx_next_retry_time` (`next_retry_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知发送日志';
+/*!40101 SET character_set_client = @saved_cs_client */;
