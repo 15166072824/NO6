@@ -29,6 +29,7 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.NotificationService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -155,11 +159,29 @@ public class YishengyuyueController {
     /**
      * 前端保存
      */
+    @IgnoreAuth
     @SysLog("新增医生预约")
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 发送预约成功通知
+        try {
+            // Code Review: 参数过多，用实体类代替
+            notificationService.sendAppointmentSuccessNotification(
+                yishengyuyue.getId().toString(),
+                yishengyuyue.getYishengzhanghao(),
+                yishengyuyue.getDianhua(),
+                yishengyuyue.getZhanghao(),
+                yishengyuyue.getShouji(),
+                yishengyuyue.getYuyueshijian()
+            );
+        } catch (Exception e) {
+            // Code Review: 异常输出用log
+            e.printStackTrace();
+        }
+        
         return R.ok();
     }
 
