@@ -29,6 +29,7 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.NotificationSendService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private NotificationSendService notificationSendService;
 
 
 
@@ -190,8 +194,39 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+
+            // 审核通过时，立即发送所有后续提醒通知
+            if("是".equals(sfsh)) {
+                try {
+                    notificationSendService.sendAllNotificationsAfterAppointment(yishengyuyue);
+                } catch (Exception e) {
+                    // 记录日志，但不影响审核流程
+                    e.printStackTrace();
+                }
+            }
         }
         yishengyuyueService.updateBatchById(list);
+        return R.ok();
+    }
+
+    /**
+     * 新增预约并发送通知（前端直接调用）
+     */
+    @RequestMapping("/addWithNotification")
+    @Transactional
+    @SysLog("新增医生预约并发送通知")
+    public R addWithNotification(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
+        yishengyuyueService.insert(yishengyuyue);
+
+        // 如果预约直接通过（无需审核），立即发送通知
+        if("是".equals(yishengyuyue.getSfsh())) {
+            try {
+                notificationSendService.sendAllNotificationsAfterAppointment(yishengyuyue);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
         return R.ok();
     }
 

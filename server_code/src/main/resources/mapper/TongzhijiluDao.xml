@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="id" column="id"/>
+        <result property="addtime" column="addtime"/>
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="jieshouzhuangtai" column="jieshouzhuangtai"/>
+        <result property="fasongshijian" column="fasongshijian"/>
+        <result property="jieshoushijian" column="jieshoushijian"/>
+        <result property="retrycount" column="retrycount"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="jihuajiuzhenshijian" column="jihuajiuzhenshijian"/>
+        <result property="tixingshijian" column="tixingshijian"/>
+        <result property="chulizhuangtai" column="chulizhuangtai"/>
+        <result property="chulibeizhu" column="chulibeizhu"/>
+        <result property="chulishijian" column="chulishijian"/>
+        <result property="chuliren" column="chuliren"/>
+    </resultMap>
+
+    <select id="selectListView" resultType="com.cl.entity.view.TongzhijiluView" >
+        SELECT * FROM tongzhijilu ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectListView" resultType="com.cl.entity.view.TongzhijiluView" >
+        SELECT * FROM tongzhijilu ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectView" resultType="com.cl.entity.view.TongzhijiluView" >
+        SELECT * FROM tongzhijilu ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectRetryList" resultType="com.cl.entity.TongzhijiluEntity">
+        SELECT * FROM tongzhijilu 
+        WHERE fasongzhuangtai = 3 
+        AND retrycount &lt; #{maxRetryCount}
+        AND chulizhuangtai = 0
+        ORDER BY addtime ASC
+    </select>
+
+    <select id="selectFailedList" resultType="com.cl.entity.view.TongzhijiluView">
+        SELECT * FROM tongzhijilu ${ew.customSqlSegment}
+    </select>
+
+</mapper>
