@@ -5,6 +5,19 @@ dist
 .npmrc
 .cache
 
+# Java/Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.logs
+*.iml
+.idea/
+.classpath
+.project
+.settings/
+
 tests/server/static
 tests/server/static/upload
 
