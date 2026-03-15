@@ -29,6 +29,7 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.TongzhiService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private TongzhiService tongzhiService;
 
 
 
@@ -190,6 +194,16 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过，异步发送就诊通知
+            if("是".equals(sfsh)) {
+                try {
+                    tongzhiService.sendAllNotifications(yishengyuyue);
+                } catch (Exception e) {
+                    // 通知发送失败不影响审核流程
+                    e.printStackTrace();
+                }
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
