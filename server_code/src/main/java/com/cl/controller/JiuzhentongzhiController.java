@@ -29,6 +29,7 @@ import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
+import com.cl.service.NotifyService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+    
+    @Autowired
+    private NotifyService notifyService;
 
 
 
@@ -191,7 +195,19 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
-	
+    /**
+     * 重试发送失败的通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送失败的通知")
+    public R retry(){
+        notifyService.retryFailedNotifications();
+        return R.ok();
+    }
+    
+
+
+
 
 
 
