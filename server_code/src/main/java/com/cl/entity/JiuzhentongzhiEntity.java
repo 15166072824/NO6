@@ -103,6 +103,50 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态（0:待发送, 1:发送成功, 2:发送失败）
+	 */
+					
+	private Integer fasongzhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer chongshicishu;
+	
+	/**
+	 * 失败原因
+	 */
+					
+	private String shibaiyuanyin;
+
+	/**
+	 * 用户接收状态（0:未确认, 1:已接收, 2:接收失败）
+	 */
+					
+	private Integer jieshouzhuangtai;
+
+	/**
+	 * 用户接收时间
+	 */
+				
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 		
+	private Date jieshoushijian;
+
+	/**
+	 * 通知类型（1:预约确认, 2:就诊提醒, 3:就诊前1天提醒, 4:就诊前1小时提醒）
+	 */
+					
+	private Integer tongzhileixing;
+
+	/**
+	 * 关联预约ID
+	 */
+					
+	private Long yuyueid;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +260,90 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：发送状态（0:待发送, 1:发送成功, 2:发送失败）
+	 */
+	public void setFasongzhuangtai(Integer fasongzhuangtai) {
+		this.fasongzhuangtai = fasongzhuangtai;
+	}
+	/**
+	 * 获取：发送状态（0:待发送, 1:发送成功, 2:发送失败）
+	 */
+	public Integer getFasongzhuangtai() {
+		return fasongzhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	/**
+	 * 设置：失败原因
+	 */
+	public void setShibaiyuanyin(String shibaiyuanyin) {
+		this.shibaiyuanyin = shibaiyuanyin;
+	}
+	/**
+	 * 获取：失败原因
+	 */
+	public String getShibaiyuanyin() {
+		return shibaiyuanyin;
+	}
+	/**
+	 * 设置：用户接收状态（0:未确认, 1:已接收, 2:接收失败）
+	 */
+	public void setJieshouzhuangtai(Integer jieshouzhuangtai) {
+		this.jieshouzhuangtai = jieshouzhuangtai;
+	}
+	/**
+	 * 获取：用户接收状态（0:未确认, 1:已接收, 2:接收失败）
+	 */
+	public Integer getJieshouzhuangtai() {
+		return jieshouzhuangtai;
+	}
+	/**
+	 * 设置：用户接收时间
+	 */
+	public void setJieshoushijian(Date jieshoushijian) {
+		this.jieshoushijian = jieshoushijian;
+	}
+	/**
+	 * 获取：用户接收时间
+	 */
+	public Date getJieshoushijian() {
+		return jieshoushijian;
+	}
+	/**
+	 * 设置：通知类型（1:预约确认, 2:就诊提醒, 3:就诊前1天提醒, 4:就诊前1小时提醒）
+	 */
+	public void setTongzhileixing(Integer tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型（1:预约确认, 2:就诊提醒, 3:就诊前1天提醒, 4:就诊前1小时提醒）
+	 */
+	public Integer getTongzhileixing() {
+		return tongzhileixing;
+	}
+	/**
+	 * 设置：关联预约ID
+	 */
+	public void setYuyueid(Long yuyueid) {
+		this.yuyueid = yuyueid;
+	}
+	/**
+	 * 获取：关联预约ID
+	 */
+	public Long getYuyueid() {
+		return yuyueid;
 	}
 
 }
