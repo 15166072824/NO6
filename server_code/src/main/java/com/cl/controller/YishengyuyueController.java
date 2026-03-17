@@ -181,41 +181,123 @@ public class YishengyuyueController {
     }
     
     /**
-     * 创建并发送通知
+     * 创建并发送所有后续提醒通知 - 预约成功后立即发送
+     * 包括：预约确认、就诊前1天提醒、就诊前1小时提醒
      */
     private void createAndSendNotifications(YishengyuyueEntity yishengyuyue) {
-        // 创建预约确认通知
-        JiuzhentongzhiEntity confirmNotification = new JiuzhentongzhiEntity();
-        confirmNotification.setTongzhibianhao(notifyService.generateNotificationCode());
-        confirmNotification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
-        confirmNotification.setZhanghao(yishengyuyue.getZhanghao());
-        confirmNotification.setShouji(yishengyuyue.getShouji());
-        confirmNotification.setDianhua(yishengyuyue.getDianhua());
-        confirmNotification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
-        confirmNotification.setTongzhishijian(new java.util.Date());
-        confirmNotification.setTongzhibeizhu("预约成功，您的预约时间为：" + yishengyuyue.getYuyueshijian());
-        confirmNotification.setFasongzhuangtai(0);
-        confirmNotification.setChongshicishu(0);
-        confirmNotification.setAddtime(new java.util.Date());
+        java.util.Date yuyueTime = yishengyuyue.getYuyueshijian();
+        Long yuyueId = yishengyuyue.getId();
+
+        // 1. 创建并发送预约确认通知（类型1）
+        JiuzhentongzhiEntity confirmNotification = createNotification(
+            yishengyuyue,
+            1, // 预约确认
+            "预约成功通知",
+            "【预约成功】您的预约已确认！就诊时间：" + formatDate(yuyueTime) + "，请按时就诊。",
+            new java.util.Date(),
+            yuyueId
+        );
         jiuzhentongzhiService.insert(confirmNotification);
         notifyService.sendNotification(confirmNotification);
-        
-        // 创建就诊前提醒通知
-        JiuzhentongzhiEntity reminderNotification = new JiuzhentongzhiEntity();
-        reminderNotification.setTongzhibianhao(notifyService.generateNotificationCode());
-        reminderNotification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
-        reminderNotification.setZhanghao(yishengyuyue.getZhanghao());
-        reminderNotification.setShouji(yishengyuyue.getShouji());
-        reminderNotification.setDianhua(yishengyuyue.getDianhua());
-        reminderNotification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
-        reminderNotification.setTongzhishijian(new java.util.Date());
-        reminderNotification.setTongzhibeizhu("提醒：您的就诊时间为：" + yishengyuyue.getYuyueshijian() + "，请提前30分钟到达医院");
 
-        reminderNotification.setFasongzhuangtai(0);
-        reminderNotification.setChongshicishu(0);
-        reminderNotification.setAddtime(new java.util.Date());
+        // 2. 创建并发送就诊前1天提醒（类型3）
+        java.util.Date oneDayBefore = getTimeBefore(yuyueTime, 1);
+        if (oneDayBefore.after(new java.util.Date())) {
+            JiuzhentongzhiEntity oneDayNotification = createNotification(
+                yishengyuyue,
+                3, // 就诊前1天提醒
+                "就诊前1天提醒",
+                "【就诊提醒】明天（" + formatDate(yuyueTime) + "）是您的就诊时间，请提前做好准备。",
+                oneDayBefore,
+                yuyueId
+            );
+            jiuzhentongzhiService.insert(oneDayNotification);
+            notifyService.sendNotification(oneDayNotification);
+        }
+
+        // 3. 创建并发送就诊前1小时提醒（类型4）
+        java.util.Date oneHourBefore = getTimeBeforeHours(yuyueTime, 1);
+        if (oneHourBefore.after(new java.util.Date())) {
+            JiuzhentongzhiEntity oneHourNotification = createNotification(
+                yishengyuyue,
+                4, // 就诊前1小时提醒
+                "就诊前1小时提醒",
+                "【即将就诊】您的就诊时间（" + formatDate(yuyueTime) + "）即将到来，请尽快前往医院。",
+                oneHourBefore,
+                yuyueId
+            );
+            jiuzhentongzhiService.insert(oneHourNotification);
+            notifyService.sendNotification(oneHourNotification);
+        }
+
+        // 4. 创建常规就诊提醒（类型2）- 立即发送
+        JiuzhentongzhiEntity reminderNotification = createNotification(
+            yishengyuyue,
+            2, // 就诊提醒
+            "就诊提醒",
+            "【就诊提醒】您的就诊时间为：" + formatDate(yuyueTime) + "，请提前30分钟到达医院。",
+            new java.util.Date(),
+            yuyueId
+        );
         jiuzhentongzhiService.insert(reminderNotification);
         notifyService.sendNotification(reminderNotification);
+    }
+
+    /**
+     * 创建通知实体
+     */
+    private JiuzhentongzhiEntity createNotification(
+            YishengyuyueEntity yishengyuyue,
+            Integer tongzhileixing,
+            String title,
+            String content,
+            java.util.Date tongzhishijian,
+            Long yuyueId) {
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        notification.setTongzhibianhao(notifyService.generateNotificationCode());
+        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notification.setZhanghao(yishengyuyue.getZhanghao());
+        notification.setShouji(yishengyuyue.getShouji());
+        notification.setDianhua(yishengyuyue.getDianhua());
+        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notification.setTongzhishijian(tongzhishijian);
+        notification.setTongzhibeizhu(content);
+        notification.setFasongzhuangtai(0); // 待发送
+        notification.setChongshicishu(0);
+        notification.setJieshouzhuangtai(0); // 未确认
+        notification.setTongzhileixing(tongzhileixing);
+        notification.setYuyueid(yuyueId);
+        notification.setAddtime(new java.util.Date());
+        return notification;
+    }
+
+    /**
+     * 格式化日期
+     */
+    private String formatDate(java.util.Date date) {
+        if (date == null) return "";
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm");
+        return sdf.format(date);
+    }
+
+    /**
+     * 获取指定天数前的时间
+     */
+    private java.util.Date getTimeBefore(java.util.Date date, int days) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTime(date);
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -days);
+        return cal.getTime();
+    }
+
+    /**
+     * 获取指定小时前的时间
+     */
+    private java.util.Date getTimeBeforeHours(java.util.Date date, int hours) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTime(date);
+        cal.add(java.util.Calendar.HOUR_OF_DAY, -hours);
+        return cal.getTime();
     }
 
 
