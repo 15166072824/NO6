@@ -21,12 +21,31 @@ public interface JiuzhentongzhiService extends IService<JiuzhentongzhiEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
     
-   	List<JiuzhentongzhiView> selectListView(Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   	JiuzhentongzhiView selectView(@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   	PageUtils queryPage(Map<String, Object> params,Wrapper<JiuzhentongzhiEntity> wrapper);
-   	
-   
+    	List<JiuzhentongzhiView> selectListView(Wrapper<JiuzhentongzhiEntity> wrapper);
+    	
+    	JiuzhentongzhiView selectView(@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
+    	
+    	PageUtils queryPage(Map<String, Object> params,Wrapper<JiuzhentongzhiEntity> wrapper);
+    	
+    /**
+     * 发送单个通知
+     */
+    boolean sendNotification(JiuzhentongzhiEntity entity);
+    
+    /**
+     * 批量发送通知
+     */
+    void sendNotifications(List<JiuzhentongzhiEntity> entities);
+    
+    /**
+     * 重试发送失败的通知
+     */
+    void retryFailedNotifications();
+    
+    /**
+     * 重试指定的通知
+     */
+    boolean retryNotification(Long id);
+    
 }
 
