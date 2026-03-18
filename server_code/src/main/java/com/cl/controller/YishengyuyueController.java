@@ -26,8 +26,9 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
-
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,8 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -190,6 +193,34 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果预约审核通过，立即创建就诊通知
+            if("是".equals(sfsh)) {
+                JiuzhentongzhiEntity tongzhi = new JiuzhentongzhiEntity();
+                tongzhi.setTongzhibianhao("TZ" + System.currentTimeMillis());
+                tongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+                tongzhi.setDianhua(yishengyuyue.getDianhua());
+                tongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+                tongzhi.setTongzhishijian(new Date());
+                tongzhi.setZhanghao(yishengyuyue.getZhanghao());
+                tongzhi.setShouji(yishengyuyue.getShouji());
+                tongzhi.setTongzhibeizhu("您的预约已审核通过，请按时就诊：" + shhf);
+                
+                // 这里假设通知发送成功，实际应用中需要调用短信发送服务
+                // 如果发送失败，需要设置fasongzhuangtai为2，并记录失败原因
+                try {
+                    // TODO: 调用实际的短信发送服务
+                    tongzhi.setFasongzhuangtai(1); // 发送成功
+                    tongzhi.setChongshicishu(0);
+                } catch (Exception e) {
+                    tongzhi.setFasongzhuangtai(2); // 发送失败
+                    tongzhi.setChongshicishu(0);
+                    tongzhi.setZuihouchongshitime(new Date());
+                    tongzhi.setShibaoyuanyin("发送失败：" + e.getMessage());
+                }
+                
+                jiuzhentongzhiService.insert(tongzhi);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
