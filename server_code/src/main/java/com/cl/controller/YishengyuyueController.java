@@ -25,10 +25,12 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,8 +49,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
-
-
+    
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -174,6 +177,12 @@ public class YishengyuyueController {
     public R update(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
         //ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.updateById(yishengyuyue);//全部更新
+        
+        // 如果预约审核通过，创建并发送通知
+        if("已审核".equals(yishengyuyue.getSfsh())) {
+            createAndSendNotification(yishengyuyue);
+        }
+        
         return R.ok();
     }
 
@@ -185,13 +194,27 @@ public class YishengyuyueController {
     @SysLog("审核医生预约")
     public R update(@RequestBody Long[] ids, @RequestParam String sfsh, @RequestParam String shhf){
         List<YishengyuyueEntity> list = new ArrayList<YishengyuyueEntity>();
+        List<YishengyuyueEntity> approvedList = new ArrayList<YishengyuyueEntity>();
+        
         for(Long id : ids) {
             YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果预约审核通过，添加到已审核列表
+            if("已审核".equals(sfsh)) {
+                approvedList.add(yishengyuyue);
+            }
         }
+        
         yishengyuyueService.updateBatchById(list);
+        
+        // 为所有审核通过的预约创建并发送通知
+        for(YishengyuyueEntity yishengyuyue : approvedList) {
+            createAndSendNotification(yishengyuyue);
+        }
+        
         return R.ok();
     }
 
@@ -403,6 +426,34 @@ public class YishengyuyueController {
         EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
         int count = yishengyuyueService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yishengyuyue), params), params));
         return R.ok().put("data", count);
+    }
+
+    /**
+     * 创建并发送通知
+     */
+    private void createAndSendNotification(YishengyuyueEntity yishengyuyue) {
+        // 创建通知实体
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        
+        // 设置通知基本信息
+        notification.setTongzhibianhao("TZ" + System.currentTimeMillis());
+        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notification.setDianhua(yishengyuyue.getDianhua());
+        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notification.setTongzhishijian(new Date());
+        notification.setZhanghao(yishengyuyue.getZhanghao());
+        notification.setShouji(yishengyuyue.getShouji());
+        notification.setTongzhibeizhu("您的预约已审核通过，就诊时间为：" + yishengyuyue.getYuyueshijian());
+        
+        // 设置通知状态为待发送
+        notification.setTongzhizhuangtai(0); // 0: 待发送
+        notification.setChongshishu(0);
+        
+        // 保存通知记录
+        jiuzhentongzhiService.insert(notification);
+        
+        // 立即发送通知
+        jiuzhentongzhiService.sendNotification(notification);
     }
 
 

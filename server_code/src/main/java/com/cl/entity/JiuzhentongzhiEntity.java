@@ -100,9 +100,35 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	/**
 	 * 通知备注
 	 */
-					
+									
 	private String tongzhibeizhu;
-	
+
+	/**
+	 * 通知状态（0：待发送，1：发送成功，2：发送失败）
+	 */
+									
+	private Integer tongzhizhuangtai;
+
+	/**
+	 * 重试次数
+	 */
+									
+	private Integer chongshishu;
+
+	/**
+	 * 最后重试时间
+	 */
+									
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date zuichongshishijian;
+
+	/**
+	 * 错误信息
+	 */
+									
+	private String cuowuxinxi;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +242,54 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知状态（0：待发送，1：发送成功，2：发送失败）
+	 */
+	public void setTongzhizhuangtai(Integer tongzhizhuangtai) {
+		this.tongzhizhuangtai = tongzhizhuangtai;
+	}
+	/**
+	 * 获取：通知状态（0：待发送，1：发送成功，2：发送失败）
+	 */
+	public Integer getTongzhizhuangtai() {
+		return tongzhizhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshishu(Integer chongshishu) {
+		this.chongshishu = chongshishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshishu() {
+		return chongshishu;
+	}
+	/**
+	 * 设置：最后重试时间
+	 */
+	public void setZuichongshishijian(Date zuichongshishijian) {
+		this.zuichongshishijian = zuichongshishijian;
+	}
+	/**
+	 * 获取：最后重试时间
+	 */
+	public Date getZuichongshishijian() {
+		return zuichongshishijian;
+	}
+	/**
+	 * 设置：错误信息
+	 */
+	public void setCuowuxinxi(String cuowuxinxi) {
+		this.cuowuxinxi = cuowuxinxi;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getCuowuxinxi() {
+		return cuowuxinxi;
 	}
 
 }

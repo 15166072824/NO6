@@ -191,7 +191,70 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 查看失败通知列表
+     */
+    @RequestMapping("/failedList")
+    @SysLog("查看失败通知列表")
+    public R failedList(@RequestParam Map<String, Object> params, HttpServletRequest request){
+        // 只查询发送失败的通知
+        JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+        jiuzhentongzhi.setTongzhizhuangtai(2); // 2: 发送失败
+        
+        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<JiuzhentongzhiEntity>();
+        PageUtils page = jiuzhentongzhiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, jiuzhentongzhi), params), params));
+        return R.ok().put("data", page);
+    }
+    
+    /**
+     * 重试发送单个通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送通知")
+    public R retry(@RequestParam Long id){
+        boolean success = jiuzhentongzhiService.retryNotification(id);
+        if(success){
+            return R.ok("通知重试成功");
+        } else {
+            return R.error("通知重试失败，可能已达到最大重试次数或通知状态不正确");
+        }
+    }
+    
+    /**
+     * 批量重试发送通知
+     */
+    @RequestMapping("/retryBatch")
+    @SysLog("批量重试发送通知")
+    public R retryBatch(@RequestBody Long[] ids){
+        int successCount = 0;
+        int failCount = 0;
+        
+        for(Long id : ids){
+            boolean success = jiuzhentongzhiService.retryNotification(id);
+            if(success){
+                successCount++;
+            } else {
+                failCount++;
+            }
+        }
+        
+        return R.ok().put("successCount", successCount).put("failCount", failCount);
+    }
+    
+    /**
+     * 自动重试所有失败通知
+     */
+    @RequestMapping("/autoRetryAll")
+    @SysLog("自动重试所有失败通知")
+    public R autoRetryAll(){
+        jiuzhentongzhiService.retryFailedNotifications();
+        return R.ok("自动重试失败通知任务已启动");
+    }
+    
 	
+
+
+
 
 
 
