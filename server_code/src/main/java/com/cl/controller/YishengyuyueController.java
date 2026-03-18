@@ -7,6 +7,10 @@ import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,13 +52,11 @@ public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
 
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
-
-
-
-
-
-
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
     /**
      * 后台列表
@@ -70,7 +72,7 @@ public class YishengyuyueController {
                     yishengyuyue.setZhanghao((String)request.getSession().getAttribute("username"));
                                     }
                                                                                                                                                                                 EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
-                                                                                                                                                                                                                        
+                                                                                                                                                                                                        
         
         
         PageUtils page = yishengyuyueService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yishengyuyue), params), params));
@@ -190,9 +192,98 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过，自动创建通知发送记录
+            if("是".equals(sfsh)) {
+                createNotificationRecords(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    /**
+     * 创建通知发送记录
+     * 预约成功后立即创建所有后续提醒记录
+     */
+    private void createNotificationRecords(YishengyuyueEntity yishengyuyue) {
+        Date yuyueshijian = yishengyuyue.getYuyueshijian();
+        if(yuyueshijian == null) {
+            return;
+        }
+        
+        String yuyuebianhao = yishengyuyue.getYuyuebianhao();
+        String yishengzhanghao = yishengyuyue.getYishengzhanghao();
+        String zhanghao = yishengyuyue.getZhanghao();
+        
+        // 1. 预约成功通知 - 立即发送
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 1, 
+            "预约成功通知：您已成功预约医生，就诊时间为：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueshijian),
+            new Date(), yuyueshijian);
+        
+        // 2. 就诊前一天提醒
+        Calendar cal1 = Calendar.getInstance();
+        cal1.setTime(yuyueshijian);
+        cal1.add(Calendar.DAY_OF_YEAR, -1);
+        Date oneDayBefore = cal1.getTime();
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 2,
+            "就诊提醒：您明天有就诊预约，就诊时间为：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueshijian),
+            oneDayBefore, yuyueshijian);
+        
+        // 3. 就诊前一小时提醒
+        Calendar cal2 = Calendar.getInstance();
+        cal2.setTime(yuyueshijian);
+        cal2.add(Calendar.HOUR_OF_DAY, -1);
+        Date oneHourBefore = cal2.getTime();
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 3,
+            "就诊提醒：您一小时后有就诊预约，请做好准备，就诊时间为：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueshijian),
+            oneHourBefore, yuyueshijian);
+        
+        // 4. 就诊当天提醒
+        Calendar cal3 = Calendar.getInstance();
+        cal3.setTime(yuyueshijian);
+        cal3.set(Calendar.HOUR_OF_DAY, 8);
+        cal3.set(Calendar.MINUTE, 0);
+        cal3.set(Calendar.SECOND, 0);
+        Date morningOfAppointment = cal3.getTime();
+        // 如果就诊时间是今天且已经过了早上8点，则立即发送
+        if(morningOfAppointment.before(new Date())) {
+            morningOfAppointment = new Date();
+        }
+        createNotificationRecord(yuyuebianhao, yishengzhanghao, zhanghao, 4,
+            "就诊提醒：您今天有就诊预约，就诊时间为：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueshijian),
+            morningOfAppointment, yuyueshijian);
+        
+        // 同时创建就诊通知记录
+        JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+        jiuzhentongzhi.setTongzhibianhao("TZ" + System.currentTimeMillis());
+        jiuzhentongzhi.setYishengzhanghao(yishengzhanghao);
+        jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+        jiuzhentongzhi.setJiuzhenshijian(yuyueshijian);
+        jiuzhentongzhi.setTongzhishijian(new Date());
+        jiuzhentongzhi.setZhanghao(zhanghao);
+        jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+        jiuzhentongzhi.setTongzhibeizhu("预约审核通过，系统自动生成就诊通知");
+        jiuzhentongzhiService.insert(jiuzhentongzhi);
+    }
+    
+    /**
+     * 创建单条通知记录
+     */
+    private void createNotificationRecord(String yuyuebianhao, String yishengzhanghao, String zhanghao, 
+            int tongzhileixing, String content, Date jihuafasongshijian, Date jiuzhenshijian) {
+        TongzhijiluEntity record = new TongzhijiluEntity();
+        record.setYuyuebianhao(yuyuebianhao);
+        record.setYishengzhanghao(yishengzhanghao);
+        record.setZhanghao(zhanghao);
+        record.setTongzhileixing(tongzhileixing);
+        record.setTongzhineirong(content);
+        record.setFasongzhuangtai(0); // 待发送
+        record.setJihuafasongshijian(jihuafasongshijian);
+        record.setChongshicishu(0);
+        record.setJiuzhenshijian(jiuzhenshijian);
+        
+        tongzhijiluService.insert(record);
     }
 
 
@@ -384,6 +475,7 @@ public class YishengyuyueController {
         }
         return R.ok().put("data", result);
     }
+
 
 
 
