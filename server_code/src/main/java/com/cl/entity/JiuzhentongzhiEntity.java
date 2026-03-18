@@ -103,6 +103,31 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态（0：待发送，1：发送中，2：发送成功，3：发送失败）
+	 */
+	private String fasongzhuangtai;
+	
+	/**
+	 * 接收状态（0：未接收，1：已接收，2：已读）
+	 */
+	private String jieshouzhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+	private Integer chongshicishu;
+	
+	/**
+	 * 失败原因
+	 */
+	private String shibaiyuanyin;
+	
+	/**
+	 * 预约编号（关联医生预约）
+	 */
+	private String yuyuebianhao;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +241,66 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setFasongzhuangtai(String fasongzhuangtai) {
+		this.fasongzhuangtai = fasongzhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getFasongzhuangtai() {
+		return fasongzhuangtai;
+	}
+	/**
+	 * 设置：接收状态
+	 */
+	public void setJieshouzhuangtai(String jieshouzhuangtai) {
+		this.jieshouzhuangtai = jieshouzhuangtai;
+	}
+	/**
+	 * 获取：接收状态
+	 */
+	public String getJieshouzhuangtai() {
+		return jieshouzhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	/**
+	 * 设置：失败原因
+	 */
+	public void setShibaiyuanyin(String shibaiyuanyin) {
+		this.shibaiyuanyin = shibaiyuanyin;
+	}
+	/**
+	 * 获取：失败原因
+	 */
+	public String getShibaiyuanyin() {
+		return shibaiyuanyin;
+	}
+	/**
+	 * 设置：预约编号
+	 */
+	public void setYuyuebianhao(String yuyuebianhao) {
+		this.yuyuebianhao = yuyuebianhao;
+	}
+	/**
+	 * 获取：预约编号
+	 */
+	public String getYuyuebianhao() {
+		return yuyuebianhao;
 	}
 
 }

@@ -1,14 +1,21 @@
 <template>
 	<div>
-		<el-dialog modal-class="edit_form_modal" class="edit_form" v-model="formVisible" :title="formTitle" width="50%" destroy-on-close :fullscreen='false'>
+		<el-dialog modal-class="edit_form_modal" class="edit_form" v-model="formVisible" :title="formTitle" width="60%" destroy-on-close :fullscreen='false'>
 			<el-form class="formModel_form" ref="formRef" :model="form" :rules="rules">
 				<el-row >
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="通知编号" prop="tongzhibianhao">
 							<el-input class="list_inp" v-model="form.tongzhibianhao" :readonly="true" placeholder="通知编号" />
 						</el-form-item>
 					</el-col>
-					<el-col :span="24">
+					<el-col :span="12">
+						<el-form-item label="预约编号" prop="yuyuebianhao">
+							<el-input class="list_inp" v-model="form.yuyuebianhao" placeholder="预约编号"
+                                type="text"
+								:readonly="!isAdd||disabledForm.yuyuebianhao?true:false" />
+						</el-form-item>
+					</el-col>
+					<el-col :span="12">
 						<el-form-item label="医生账号" prop="yishengzhanghao">
 							<el-input class="list_inp" v-model="form.yishengzhanghao" placeholder="医生账号"
                                 type="text"
@@ -16,7 +23,7 @@
 						</el-form-item>
 					</el-col>
 
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="电话" prop="dianhua">
 							<el-input class="list_inp" v-model="form.dianhua" placeholder="电话"
                                 type="text"
@@ -24,7 +31,7 @@
 						</el-form-item>
 					</el-col>
 
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="就诊时间" prop="jiuzhenshijian">
 							<el-date-picker
 								class="list_date"
@@ -36,7 +43,7 @@
 								placeholder="请选择就诊时间" />
 						</el-form-item>
 					</el-col>
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="通知时间" prop="tongzhishijian">
 							<el-date-picker
 								class="list_date"
@@ -48,7 +55,7 @@
 								placeholder="请选择通知时间" />
 						</el-form-item>
 					</el-col>
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="账号" prop="zhanghao">
 							<el-input class="list_inp" v-model="form.zhanghao" placeholder="账号"
                                 type="text"
@@ -56,7 +63,7 @@
 						</el-form-item>
 					</el-col>
 
-					<el-col :span="24">
+					<el-col :span="12">
 						<el-form-item label="手机" prop="shouji">
 							<el-input class="list_inp" v-model="form.shouji" placeholder="手机"
                                 type="text"
@@ -67,8 +74,48 @@
 					<el-col :span="24">
 						<el-form-item label="通知备注" prop="tongzhibeizhu">
 							<el-input class="list_inp" v-model="form.tongzhibeizhu" placeholder="通知备注"
-                                type="text"
+                                type="textarea" :rows="3"
 								:readonly="!isAdd||disabledForm.tongzhibeizhu?true:false" />
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="12">
+						<el-form-item label="发送状态" prop="fasongzhuangtai">
+							<el-select class="list_sel" v-model="form.fasongzhuangtai" placeholder="发送状态"
+								:disabled="!isAdd||disabledForm.fasongzhuangtai?true:false" style="width:100%">
+								<el-option label="待发送" value="0"></el-option>
+								<el-option label="发送中" value="1"></el-option>
+								<el-option label="发送成功" value="2"></el-option>
+								<el-option label="发送失败" value="3"></el-option>
+							</el-select>
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="12">
+						<el-form-item label="接收状态" prop="jieshouzhuangtai">
+							<el-select class="list_sel" v-model="form.jieshouzhuangtai" placeholder="接收状态"
+								:disabled="!isAdd||disabledForm.jieshouzhuangtai?true:false" style="width:100%">
+								<el-option label="未接收" value="0"></el-option>
+								<el-option label="已接收" value="1"></el-option>
+								<el-option label="已读" value="2"></el-option>
+							</el-select>
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="12">
+						<el-form-item label="重试次数" prop="chongshicishu">
+							<el-input-number class="list_num" v-model="form.chongshicishu" 
+								:min="0" :max="10"
+								:disabled="!isAdd||disabledForm.chongshicishu?true:false" 
+								style="width:100%" />
+						</el-form-item>
+					</el-col>
+
+					<el-col :span="24">
+						<el-form-item label="失败原因" prop="shibaiyuanyin">
+							<el-input class="list_inp" v-model="form.shibaiyuanyin" placeholder="失败原因"
+                                type="textarea" :rows="2"
+								:readonly="!isAdd||disabledForm.shibaiyuanyin?true:false" />
 						</el-form-item>
 					</el-col>
 
@@ -110,6 +157,7 @@
 	const form = ref({})
 	const disabledForm = ref({
         tongzhibianhao : false,
+        yuyuebianhao : false,
         yishengzhanghao : false,
         dianhua : false,
         jiuzhenshijian : false,
@@ -117,6 +165,10 @@
         zhanghao : false,
         shouji : false,
         tongzhibeizhu : false,
+        fasongzhuangtai : false,
+        jieshouzhuangtai : false,
+        chongshicishu : false,
+        shibaiyuanyin : false,
 	})
 	const formVisible = ref(false)
 	const isAdd = ref(false)
@@ -124,6 +176,8 @@
     
 	const rules = ref({
 		tongzhibianhao: [
+		],
+		yuyuebianhao: [
 		],
 		yishengzhanghao: [
 		],
@@ -138,6 +192,14 @@
 		shouji: [
 		],
 		tongzhibeizhu: [
+		],
+		fasongzhuangtai: [
+		],
+		jieshouzhuangtai: [
+		],
+		chongshicishu: [
+		],
+		shibaiyuanyin: [
 		],
 	})
 	//表单验证
@@ -154,6 +216,7 @@
 	const resetForm = () => {
 		form.value = {
 			tongzhibianhao: getUUID(),
+			yuyuebianhao: '',
 			yishengzhanghao: '',
 			dianhua: '',
 			jiuzhenshijian: '',
@@ -161,6 +224,10 @@
 			zhanghao: '',
 			shouji: '',
 			tongzhibeizhu: '',
+			fasongzhuangtai: '0',
+			jieshouzhuangtai: '0',
+			chongshicishu: 0,
+			shibaiyuanyin: '',
 		}
 	}
 	//获取info
@@ -210,6 +277,11 @@
 					disabledForm.value.tongzhibianhao = true;
 					continue;
 				}
+				if(x=='yuyuebianhao'){
+					form.value.yuyuebianhao = row[x];
+					disabledForm.value.yuyuebianhao = true;
+					continue;
+				}
 				if(x=='yishengzhanghao'){
 					form.value.yishengzhanghao = row[x];
 					disabledForm.value.yishengzhanghao = true;
@@ -243,6 +315,26 @@
 				if(x=='tongzhibeizhu'){
 					form.value.tongzhibeizhu = row[x];
 					disabledForm.value.tongzhibeizhu = true;
+					continue;
+				}
+				if(x=='fasongzhuangtai'){
+					form.value.fasongzhuangtai = row[x];
+					disabledForm.value.fasongzhuangtai = true;
+					continue;
+				}
+				if(x=='jieshouzhuangtai'){
+					form.value.jieshouzhuangtai = row[x];
+					disabledForm.value.jieshouzhuangtai = true;
+					continue;
+				}
+				if(x=='chongshicishu'){
+					form.value.chongshicishu = row[x];
+					disabledForm.value.chongshicishu = true;
+					continue;
+				}
+				if(x=='shibaiyuanyin'){
+					form.value.shibaiyuanyin = row[x];
+					disabledForm.value.shibaiyuanyin = true;
 					continue;
 				}
 			}
@@ -381,6 +473,12 @@
 				}
 				//日期选择器
 				.list_date {
+				}
+				// 下拉选择
+				.list_sel {
+				}
+				// 数字输入
+				.list_num {
 				}
 			}
 		}

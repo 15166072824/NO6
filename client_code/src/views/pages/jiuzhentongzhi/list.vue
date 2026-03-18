@@ -1,173 +1,269 @@
 <template>
-	<div class="list-page" :style='{}'>
-        <div class="breadcrumb-wrapper" style="width: 100%;">
-            <div class="bread_view">
-                <el-breadcrumb separator="Ξ" class="breadcrumb">
-                    <el-breadcrumb-item class="first_breadcrumb" :to="{ path: '/' }">首页</el-breadcrumb-item>
-                    <el-breadcrumb-item class="second_breadcrumb" v-for="(item,index) in breadList" :key="index">{{item.name}}</el-breadcrumb-item>
-                </el-breadcrumb>
-            </div>
-            <div class="back_view" v-if="centerType">
-                <el-button class="back_btn" @click="backClick" type="primary">返回</el-button>
-            </div>
-        </div>
-		<el-form :inline="true" :model="searchQuery" class="list_search">
-			<div class="search_view">
-				<div class="search_label">
-					医生账号：
-				</div>
-				<div class="search_box">
-					<el-input class="search_inp" v-model="searchQuery.yishengzhanghao" placeholder="医生账号"
-						clearable>
-					</el-input>
-				</div>
+	<div class="main">
+		<div class="main_box">
+			<div class="main_title">
+				就诊通知
 			</div>
-			<div class="search_view">
-				<div class="search_label">
-					账号：
+			<div class="main_box_list">
+				<div class="main_box_top">
+					<div class="main_box_search">
+						<div class="main_box_search_item">
+							<div class="search_label">
+								医生账号：
+							</div>
+							<el-input class="search_inp" v-model="searchQuery.yishengzhanghao" placeholder="医生账号"
+								clearable>
+							</el-input>
+						</div>
+						<div class="main_box_search_item">
+							<div class="search_label">
+								发送状态：
+							</div>
+							<el-select class="search_sel" v-model="searchQuery.fasongzhuangtai" placeholder="发送状态" clearable>
+								<el-option label="待发送" value="0"></el-option>
+								<el-option label="发送中" value="1"></el-option>
+								<el-option label="发送成功" value="2"></el-option>
+								<el-option label="发送失败" value="3"></el-option>
+							</el-select>
+						</div>
+						<div class="main_box_search_item">
+							<el-button class="search_btn" type="primary" @click="searchClick()">搜索</el-button>
+						</div>
+					</div>
 				</div>
-				<div class="search_box">
-					<el-input class="search_inp" v-model="searchQuery.zhanghao" placeholder="账号"
-						clearable>
-					</el-input>
-				</div>
-			</div>
-			<div class="search_btn_view">
-				<el-button class="search_btn" type="primary" @click="searchClick">搜索</el-button>
-				<el-button class="add_btn" type="success" v-if="btnAuth('jiuzhentongzhi','新增')" @click="addClick">新增</el-button>
-			</div>
-		</el-form>
-		<div class="page_list">
-			<div class="data_box">
-                <div class="table_view">
-					<el-table v-loading="listLoading" class="data_table" :data="list" border :row-style="{'cursor':'pointer'}"
-						@row-click="tableDetailClick" :stripe='true'>
+				<div class="main_box_table">
+					<el-table
+						v-loading="listLoading"
+						border
+						:stripe='true'
+						@selection-change="handleSelectionChange"
+						ref="table"
+						:data="list"
+						@row-click="listChange">
 						<el-table-column :resizable='true' align="left" header-align="left" type="selection" width="55" />
-						<el-table-column label="序号" width="120" :resizable='true' align="left" header-align="left">
+						<el-table-column label="序号" width="70" :resizable='true' align="left" header-align="left">
 							<template #default="scope">{{ (listQuery.page-1)*listQuery.limit+scope.$index + 1}}</template>
 						</el-table-column>
-						<el-table-column label="通知编号" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="tongzhibianhao"
+							label="通知编号">
 							<template #default="scope">
 								{{scope.row.tongzhibianhao}}
 							</template>
 						</el-table-column>
-						<el-table-column label="医生账号" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="yishengzhanghao"
+							label="医生账号">
 							<template #default="scope">
 								{{scope.row.yishengzhanghao}}
 							</template>
 						</el-table-column>
-						<el-table-column label="电话" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="dianhua"
+							label="电话">
 							<template #default="scope">
 								{{scope.row.dianhua}}
 							</template>
 						</el-table-column>
-						<el-table-column label="就诊时间" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="jiuzhenshijian"
+							label="就诊时间">
 							<template #default="scope">
 								{{scope.row.jiuzhenshijian}}
 							</template>
 						</el-table-column>
-						<el-table-column label="通知时间" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="tongzhishijian"
+							label="通知时间">
 							<template #default="scope">
 								{{scope.row.tongzhishijian}}
 							</template>
 						</el-table-column>
-						<el-table-column label="账号" :resizable='true' align="left" header-align="left">
-							<template #default="scope">
-								{{scope.row.zhanghao}}
-							</template>
-						</el-table-column>
-						<el-table-column label="手机" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="shouji"
+							label="手机">
 							<template #default="scope">
 								{{scope.row.shouji}}
 							</template>
 						</el-table-column>
-						<el-table-column label="通知备注" :resizable='true' align="left" header-align="left">
+						<el-table-column min-width="200"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="tongzhibeizhu"
+							label="通知备注">
 							<template #default="scope">
 								{{scope.row.tongzhibeizhu}}
 							</template>
 						</el-table-column>
+						<el-table-column min-width="120"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="fasongzhuangtai"
+							label="发送状态">
+							<template #default="scope">
+								<el-tag v-if="scope.row.fasongzhuangtai=='0'" type="info">待发送</el-tag>
+								<el-tag v-else-if="scope.row.fasongzhuangtai=='1'" type="warning">发送中</el-tag>
+								<el-tag v-else-if="scope.row.fasongzhuangtai=='2'" type="success">发送成功</el-tag>
+								<el-tag v-else-if="scope.row.fasongzhuangtai=='3'" type="danger">发送失败</el-tag>
+								<el-tag v-else type="info">未知</el-tag>
+							</template>
+						</el-table-column>
+						<el-table-column min-width="120"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="jieshouzhuangtai"
+							label="接收状态">
+							<template #default="scope">
+								<el-tag v-if="scope.row.jieshouzhuangtai=='0'" type="info">未接收</el-tag>
+								<el-tag v-else-if="scope.row.jieshouzhuangtai=='1'" type="success">已接收</el-tag>
+								<el-tag v-else-if="scope.row.jieshouzhuangtai=='2'" type="success">已读</el-tag>
+								<el-tag v-else type="info">未知</el-tag>
+							</template>
+						</el-table-column>
+						<el-table-column label="操作" width="200" :resizable='true' :sortable='true' align="left" header-align="left">
+							<template #default="scope">
+								<el-button class="view_btn" type="info" @click="infoClick(scope.row.id)">
+									<i class="iconfont icon-sousuo2"></i>
+									查看
+								</el-button>
+								<el-button class="confirm_btn" v-if="scope.row.jieshouzhuangtai!='2'" type="success" @click="markAsRead(scope.row.id)">
+									<i class="iconfont icon-xuanzhong1"></i>
+									标记已读
+								</el-button>
+							</template>
+						</el-table-column>
 					</el-table>
-                </div>
-				<el-pagination
-					background 
-					:layout="layouts.join(',')"
-					:total="total" 
-					:page-size="listQuery.limit"
-                    v-model:current-page="listQuery.page"
-					prev-text="上一页"
-					next-text="下一页"
-					:hide-on-single-page="false"
-					:style='{}'
-					@size-change="sizeChange"
-					@current-change="currentChange"/>
+				</div>
+				<div class="main_box_pagination">
+					<el-pagination
+						background
+						:layout="layouts.join(',')"
+						:total="total"
+						:page-size="listQuery.limit"
+						v-model:current-page="listQuery.page"
+						prev-text="上一页"
+						next-text="下一页"
+						:hide-on-single-page="false"
+						:style='{}'
+						:page-sizes="[10, 20, 30, 40, 50, 100]"
+						@size-change="sizeChange"
+						@current-change="currentChange" />
+				</div>
 			</div>
 		</div>
-		<el-dialog v-model="preViewVisible" :title="'查看大图'" width="40%" destroy-on-close>
-            <div style="text-align:center">
-                <img :src="preViewUrl" style="max-width: 100%;" alt="">
-            </div>
-		</el-dialog>
+		<formModel ref="formRef" @formModelChange="formModelChange"></formModel>
 	</div>
 </template>
-
 <script setup>
+	import axios from 'axios'
+	import moment from "moment"
 	import {
+		reactive,
 		ref,
 		getCurrentInstance,
 		nextTick,
-        computed,
-	} from 'vue';
+		onMounted,
+		watch,
+		computed,
+	} from 'vue'
 	import {
 		useRoute,
 		useRouter
-	} from 'vue-router';
-    import {
-        useStore
-    } from 'vuex';
-    const store = useStore()
-    const user = computed(()=>store.getters['user/session'])
+	} from 'vue-router'
+	import {
+		ElMessageBox
+	} from 'element-plus'
+	import {
+		useStore
+	} from 'vuex';
+	const store = useStore()
+	const user = computed(()=>store.getters['user/session'])
+	const avatar = ref(store.state.user.avatar)
 	const context = getCurrentInstance()?.appContext.config.globalProperties;
-	const router = useRouter()
-	const route = useRoute()
+	import formModel from './formModel.vue'
 	//基础信息
+
 	const tableName = 'jiuzhentongzhi'
 	const formName = '就诊通知'
+	const route = useRoute()
 	//基础信息
-	const breadList = ref([{
-		name: formName
-	}])
-	const list = ref([])
+	//列表数据
+	const list = ref(null)
+	const table = ref(null)
 	const listQuery = ref({
 		page: 1,
-		limit: 20,
+		limit: 10,
+		sort: 'id',
+		order: 'desc'
 	})
-	const total = ref(0)
-	const listLoading = ref(false)
-	//权限验证
-	const btnAuth = (e,a)=>{
-		if(centerType.value){
-			return context?.$toolUtil.isBackAuth(e,a)
-		}else{
-			return context?.$toolUtil.isAuth(e,a)
-		}
-	}
-	const addClick = () => {
-		router.push('/index/jiuzhentongzhiAdd')
-	}
-	//判断是否从个人中心跳转
-	const centerType = ref(false)
-	//返回
-	const backClick = () => {
-		router.push(`/index/${context?.$toolUtil.storageGet('frontSessionTable')}Center`)
-	}
-	//搜索
 	const searchQuery = ref({})
-	//下拉列表
-	const searchClick = () => {
-		listQuery.value.page = 1
-		getList()
+	const selRows = ref([])
+	const listLoading = ref(false)
+	const listChange = (row) =>{
+		nextTick(()=>{
+			//table.value.clearSelection()
+			table.value.toggleRowSelection(row)
+		})
 	}
+	//列表数据
+	const getList = () => {
+		listLoading.value = true
+		let params = JSON.parse(JSON.stringify(listQuery.value))
+		params['sort'] = 'id'
+		params['order'] = 'desc'
+		if(searchQuery.value.yishengzhanghao&&searchQuery.value.yishengzhanghao!=''){
+			params['yishengzhanghao'] = '%' + searchQuery.value.yishengzhanghao + '%'
+		}
+		if(searchQuery.value.fasongzhuangtai&&searchQuery.value.fasongzhuangtai!=''){
+			params['fasongzhuangtai'] = searchQuery.value.fasongzhuangtai
+		}
+		context.$http({
+			url: `${tableName}/page`,
+			method: 'get',
+			params: params
+		}).then(res => {
+			listLoading.value = false
+			list.value = res.data.data.list
+			total.value = Number(res.data.data.total)
+		})
+	}
+	//多选
+	const handleSelectionChange = (e) => {
+		selRows.value = e
+	}
+	//列表数据
 	//分页
+	const total = ref(0)
 	const layouts = ref(["total","prev","pager","next","sizes","jumper"])
 	const sizeChange = (size) => {
 		listQuery.value.limit = size
@@ -178,338 +274,114 @@
 		getList()
 	}
 	//分页
-	//列表
-	const getList = () => {
-		listLoading.value = true
-		let params = JSON.parse(JSON.stringify(listQuery.value))
-		if(searchQuery.value.yishengzhanghao&&searchQuery.value.yishengzhanghao!=''){
-			params.yishengzhanghao = '%' + searchQuery.value.yishengzhanghao + '%'
+	//搜索
+	const searchClick = () => {
+		listQuery.value.page = 1
+		getList()
+	}
+	//表单
+	const formRef = ref(null)
+	const formModelChange=()=>{
+		searchClick()
+	}
+	const infoClick = (id=null)=>{
+		if(id){
+			formRef.value.init(id,'info')
 		}
-		if(searchQuery.value.zhanghao&&searchQuery.value.zhanghao!=''){
-			params.zhanghao = '%' + searchQuery.value.zhanghao + '%'
-		}
-		context?.$http({
-			url: `${tableName}/${centerType.value?'page':'list'}`,
-			method: 'get',
-			params: params
+	}
+	//标记已读
+	const markAsRead = (id) => {
+		context.$http({
+			url: `${tableName}/markAsRead/${id}`,
+			method: 'post'
 		}).then(res => {
-			listLoading.value = false
-			list.value = res.data.data.list
-			total.value = Number(res.data.data.total)
+			if(res.data.code == 0) {
+				context?.$toolUtil.message('标记已读成功', 'success')
+				getList()
+			} else {
+				context?.$toolUtil.message(res.data.msg || '标记已读失败', 'error')
+			}
+		}).catch(() => {
+			context?.$toolUtil.message('标记已读失败', 'error')
 		})
 	}
-	const tableDetailClick = (row) => {
-		router.push(`${tableName}Detail?id=` + row.id + (centerType.value?'&&centerType=1':''))
-	}
-	//下载文件
-	const download = (file) =>{
-		if(!file){
-			context?.$toolUtil.message('文件不存在','error')
-		}
-		const a = document.createElement('a');
-		a.style.display = 'none';
-		a.setAttribute('target', '_blank');
-		file && a.setAttribute('download', file);
-		a.href = context?.$config.url + file;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-	}
-	// 查看大图
-	const preViewUrl = ref('')
-	const preViewVisible = ref(false)
-	const preViewClick = (url) =>{
-		preViewUrl.value = url
-		preViewVisible.value = true
-	}
-	const init = async() => {
-		if(route.query.centerType){
-			centerType.value = true
-		}
-        if(context.$toolUtil.storageGet('frontToken') && !user.value.id){
-            await store.dispatch("user/getSession")
-        }
+	//初始化
+	const init = () => {
 		getList()
 	}
 	init()
 </script>
 <style lang="scss" scoped>
-	// 返回盒子
-	.back_view {
-		border-radius: 4px;
-		padding: 10px 0px;
-		margin: 10px auto;
-		background: none;
-		width: 100%;
-		text-align: right;
-		// 返回按钮
-		.back_btn {
-			border: 1px solid var(--theme);
-			cursor: pointer;
-			border-radius: 0px;
-			padding: 0 24px;
-			color: #fff;
-			background: var(--theme);
-			width: auto;
-			font-size: 14px;
-			height: 34px;
-		}
-		// 返回按钮-悬浮
-		.back_btn:hover {
-		}
-	}
-	.bread_view {
-		:deep(.breadcrumb) {
-			.el-breadcrumb__separator {
+	// 主盒子
+	.main {
+		// 列表盒子
+		.main_box {
+			// 标题
+			.main_title {
 			}
-			.first_breadcrumb {
-				.el-breadcrumb__inner {
-				}
-			}
-			.second_breadcrumb {
-				.el-breadcrumb__inner {
-				}
-			}
-		}
-	}
-	// 分类盒子
-	.category_view {
-		// 分类item
-		.category {
-		}
-		// item-悬浮
-		.category:hover {
-		}
-		// item-选中
-		.categoryActive {
-		}
-	}
-
-	//搜索
-	.list_search {
-		.search_view {
-			.search_label {
-			}
-			.search_box {
-				// 输入框
-				:deep(.search_inp) {
-					.is-focus {
-						box-shadow: none !important;
+			// 列表区域
+			.main_box_list {
+				// 上方按钮区域
+				.main_box_top {
+					// 搜索盒子
+					.main_box_search {
+						// 搜索item
+						.main_box_search_item {
+							// label
+							.search_label {
+							}
+							// 输入框
+							.search_inp {
+							}
+							// 下拉框
+							.search_sel {
+							}
+							// 按钮
+							.search_btn {
+							}
+							// 按钮悬浮
+							.search_btn:hover {
+							}
+						}
 					}
 				}
-			}
-		}
-		.search_btn_view {
-			// 搜索按钮
-			.search_btn {
-			}
-			// 搜索按钮-悬浮
-			.search_btn:hover {
-			}
-			// 新增按钮
-			.add_btn {
-			}
-			// 新增按钮-悬浮
-			.add_btn:hover {
-			}
-		}
-	}
-
-	// 数据盒子
-	.page_list {
-		//列表
-		.data_box {
-			.data_view {
-				// 表格样式
-				.el-table {
-					padding: 0;
-					background: #fff;
-					width: 100%;
-					border-color: #eee;
-					border-width: 1px 0 0 1px;
-					border-style: solid;
-					:deep(.el-table__header-wrapper) {
-						thead {
-							width: 100%;
+				// 表格区域
+				.main_box_table {
+					// 表格
+					:deep(.el-table) {
+						// 表头
+						.el-table__header-wrapper {
+							th {
+							}
+						}
+						// 表体
+						.el-table__body-wrapper {
 							tr {
-								background: #fff;
-								th {
-									padding: 10px 0;
-									border-color: #eee;
-									border-width: 0 1px 1px 0;
-									border-style: solid;
-									text-align: left;
-									.cell {
-										padding: 0 10px;
-										word-wrap: normal;
-										color: #666;
-										white-space: normal;
-										font-weight: bold;
-										display: inline-block;
-										vertical-align: middle;
-										font-size: 15px;
-										line-height: 24px;
-										text-overflow: ellipsis;
-										word-break: break-all;
-										width: 100%;
-										position: relative;
-										//未选中样式
-										.el-checkbox {
-											//复选框
-											.el-checkbox__inner {
-												background: #fff;
-												border-color: #999;
-											}
-										}
-										//选中样式
-										.is-checked {
-											//复选框
-											.el-checkbox__inner {
-												background: #55ffff;
-												border-color: #55ffff;
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-					:deep(.el-table__body-wrapper) {
-						tbody {
-							width: 100%;
-							tr {
-								background: #fff;
 								td {
-									padding: 10px 0 0;
-									color: #666;
-									background: #fff;
-									border-color: #eee;
-									border-width: 0 1px 1px 0;
-									border-style: solid;
-									text-align: left;
-									.cell {
-										padding: 0 10px;
-										overflow: hidden;
-										word-break: break-all;
-										white-space: normal;
-										line-height: 24px;
-										text-overflow: ellipsis;
-										//未选中样式
-										.el-checkbox {
-											//复选框
-											.el-checkbox__inner {
-												background: #fff;
-												border-color: #999;
-											}
-										}
-										//选中样式
-										.is-checked {
-											//复选框
-											.el-checkbox__inner {
-												background: #55ffff;
-												border-color: #55ffff;
-											}
-										}
-									}
-								}
-							}
-							tr.el-table__row--striped {
-								td {
-									background: #FAFAFA !important;
-								}
-							}
-							tr:hover {
-								td {
-									padding: 10px 0 0;
-									color: #333;
-									background: #f6f6f6;
-									border-color: #eee;
-									border-width: 0 1px 1px 0;
-									border-style: solid;
-									text-align: left;
 								}
 							}
 						}
 					}
 				}
-			}
-		}
-	}
-
-	// 分页器
-	.el-pagination {
-		// 总页码
-		:deep(.el-pagination__total) {
-		}
-		// 上一页
-		:deep(.btn-prev) {
-		}
-		// 下一页
-		:deep(.btn-next) {
-		}
-		// 上一页禁用
-		:deep(.btn-prev:disabled) {
-		}
-		// 下一页禁用
-		:deep(.btn-next:disabled) {
-		}
-		// 页码
-		:deep(.el-pager) {
-			// 数字
-			.number {
-			}
-			// 数字悬浮
-			.number:hover {
-			}
-			// 选中
-			.number.is-active {
-			}
-		}
-		// sizes
-		:deep(.el-pagination__sizes) {
-			.el-select {
-				//去掉默认样式
-				.select-trigger{
-					height: 100%;
-					.el-input{
-						height: 100%;
-						.is-focus {
-							box-shadow: none !important;
+				// 分页区域
+				.main_box_pagination {
+					// 总页码
+					:deep(.el-pagination__total) {
+					}
+					// 上一页
+					:deep(.btn-prev) {
+					}
+					// 下一页
+					:deep(.btn-next) {
+					}
+					// 页码
+					:deep(.el-pager) {
+						.number {
 						}
-					}
-				}
-			}
-		}
-		// 跳页
-		:deep(.el-pagination__jump) {
-			// 输入框
-			.el-input {
-				.is-focus {
-					box-shadow: none !important;
-				}
-			}
-		}
-	}
-	
-	// 热门信息盒子
-	.hot_view {
-		// 标题
-		.hot_title {
-		}
-
-		.hot_list {
-			// item
-			.hot {
-				//图片盒子
-				.hot_img_view {
-					// 图片
-					.hot_img {
-					}
-				}
-				// 内容盒子
-				.hot_content {
-					// 名称
-					.hot_text {
+						.number:hover {
+						}
+						.number.is-active {
+						}
 					}
 				}
 			}

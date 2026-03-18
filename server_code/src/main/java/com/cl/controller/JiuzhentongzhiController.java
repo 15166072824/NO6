@@ -29,6 +29,7 @@ import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
+import com.cl.service.NotificationService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -190,15 +194,86 @@ public class JiuzhentongzhiController {
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
-    
-	
 
+    /**
+     * 重试发送通知
+     */
+    @RequestMapping("/retry/{id}")
+    @SysLog("重试发送通知")
+    public R retry(@PathVariable("id") Long id){
+        boolean success = notificationService.retryNotification(id);
+        if(success) {
+            return R.ok("重试发送成功");
+        } else {
+            return R.error("重试发送失败");
+        }
+    }
 
+    /**
+     * 批量重试发送通知
+     */
+    @RequestMapping("/retryBatch")
+    @SysLog("批量重试发送通知")
+    public R retryBatch(@RequestBody Long[] ids){
+        int successCount = notificationService.retryBatchNotifications(Arrays.asList(ids));
+        return R.ok("成功重试发送 " + successCount + " 条通知");
+    }
 
+    /**
+     * 获取发送失败的通知列表
+     */
+    @RequestMapping("/failedList")
+    public R failedList(){
+        List<JiuzhentongzhiEntity> list = notificationService.getFailedNotifications();
+        return R.ok().put("data", list);
+    }
 
+    /**
+     * 标记通知为已读
+     */
+    @RequestMapping("/markAsRead/{id}")
+    public R markAsRead(@PathVariable("id") Long id){
+        notificationService.markAsReceived(id, "2");
+        return R.ok("标记已读成功");
+    }
 
+    /**
+     * 获取通知统计信息
+     */
+    @RequestMapping("/statistics")
+    public R statistics(){
+        Map<String, Object> result = new HashMap<>();
 
+        // 总通知数
+        int total = jiuzhentongzhiService.selectCount(new EntityWrapper<JiuzhentongzhiEntity>());
+        result.put("total", total);
 
+        // 待发送
+        int pending = jiuzhentongzhiService.selectCount(
+            new EntityWrapper<JiuzhentongzhiEntity>().eq("fasongzhuangtai", "0"));
+        result.put("pending", pending);
 
+        // 发送成功
+        int success = jiuzhentongzhiService.selectCount(
+            new EntityWrapper<JiuzhentongzhiEntity>().eq("fasongzhuangtai", "2"));
+        result.put("success", success);
+
+        // 发送失败
+        int failed = jiuzhentongzhiService.selectCount(
+            new EntityWrapper<JiuzhentongzhiEntity>().eq("fasongzhuangtai", "3"));
+        result.put("failed", failed);
+
+        // 已接收
+        int received = jiuzhentongzhiService.selectCount(
+            new EntityWrapper<JiuzhentongzhiEntity>().eq("jieshouzhuangtai", "1"));
+        result.put("received", received);
+
+        // 已读
+        int read = jiuzhentongzhiService.selectCount(
+            new EntityWrapper<JiuzhentongzhiEntity>().eq("jieshouzhuangtai", "2"));
+        result.put("read", read);
+
+        return R.ok().put("data", result);
+    }
 
 }
