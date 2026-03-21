@@ -17,7 +17,8 @@
 	import yonghu from '@/views/yonghu/list'
 	import friendshipLink from '@/views/friendshipLink/list'
 	import messages from '@/views/messages/list'
-	import yisheng from '@/views/yisheng/list'
+		import yisheng from '@/views/yisheng/list'
+	import tongzhijilu from '@/views/tongzhijilu/list'
 	import config from '@/views/config/list'
 	import usersCenter from '@/views/users/center'
 	import yishengRegister from '@/views/yisheng/register'
@@ -133,6 +134,11 @@ export const routes = [{
 			path: '/yisheng',
 			name: '医生',
 			component: yisheng
+		}
+		,{
+			path: '/tongzhijilu',
+			name: '通知记录',
+			component: tongzhijilu
 		}
 		,{
 			path: '/config',
