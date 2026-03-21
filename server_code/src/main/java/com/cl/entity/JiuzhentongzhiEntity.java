@@ -103,6 +103,18 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知类型
+	 */
+					
+	private String tongzhileixing;
+	
+	/**
+	 * 关联预约ID
+	 */
+					
+	private Long yuyueId;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +228,30 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhileixing(String tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public String getTongzhileixing() {
+		return tongzhileixing;
+	}
+	/**
+	 * 设置：关联预约ID
+	 */
+	public void setYuyueId(Long yuyueId) {
+		this.yuyueId = yuyueId;
+	}
+	/**
+	 * 获取：关联预约ID
+	 */
+	public Long getYuyueId() {
+		return yuyueId;
 	}
 
 }
