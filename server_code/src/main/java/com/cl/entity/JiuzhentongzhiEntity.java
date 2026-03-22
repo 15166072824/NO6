@@ -103,6 +103,16 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知状态(待发送/发送中/发送成功/发送失败)
+	 */
+	private String tongzhizhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+	private Integer chongcishu;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +226,30 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知状态
+	 */
+	public void setTongzhizhuangtai(String tongzhizhuangtai) {
+		this.tongzhizhuangtai = tongzhizhuangtai;
+	}
+	/**
+	 * 获取：通知状态
+	 */
+	public String getTongzhizhuangtai() {
+		return tongzhizhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongcishu(Integer chongcishu) {
+		this.chongcishu = chongcishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongcishu() {
+		return chongcishu;
 	}
 
 }
