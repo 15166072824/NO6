@@ -25,9 +25,14 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
+import com.cl.entity.YishengEntity;
+import com.cl.entity.YonghuEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.YishengService;
+import com.cl.service.YonghuService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +52,15 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private YishengService yishengService;
+    
+    @Autowired
+    private YonghuService yonghuService;
+    
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -190,6 +204,27 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过（是），立即发送所有后续提醒
+            if ("是".equals(sfsh)) {
+                try {
+                    // 查询医生信息
+                    YishengEntity yisheng = yishengService.selectOne(
+                        new EntityWrapper<YishengEntity>().eq("yishengzhanghao", yishengyuyue.getYishengzhanghao()));
+                    
+                    // 查询用户信息
+                    YonghuEntity yonghu = yonghuService.selectOne(
+                        new EntityWrapper<YonghuEntity>().eq("zhanghao", yishengyuyue.getZhanghao()));
+                    
+                    if (yisheng != null && yonghu != null) {
+                        // 发送所有通知
+                        notificationService.sendAllNotificationsAfterApproval(yishengyuyue, yisheng, yonghu);
+                    }
+                } catch (Exception e) {
+                    // 记录日志但不影响审核流程
+                    e.printStackTrace();
+                }
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
