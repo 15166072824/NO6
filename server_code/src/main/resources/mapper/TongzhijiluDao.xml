@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="yishengxingming" column="yishengxingming"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="xingming" column="xingming"/>
+        <result property="shouji" column="shouji"/>
+        <result property="jiuzhenshijian" column="jiuzhenshijian"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="fasongshijian" column="fasongshijian"/>
+        <result property="chuangjianshijian" column="chuangjianshijian"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+
+		SELECT  tongzhijilu.* FROM tongzhijilu  tongzhijilu 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+		SELECT * FROM tongzhijilu  tongzhijilu <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<!-- 查询发送失败的通知记录 -->
+	<select id="selectFailedNotifications" resultType="com.cl.entity.TongzhijiluEntity">
+		SELECT * FROM tongzhijilu 
+		WHERE fasongzhuangtai = 2 
+		AND chongshicishu &lt; #{maxRetryCount}
+		ORDER BY chuangjianshijian ASC
+	</select>
+	
+	<!-- 根据预约编号查询通知记录 -->
+	<select id="selectByYuyuebianhao" resultType="com.cl.entity.TongzhijiluEntity">
+		SELECT * FROM tongzhijilu 
+		WHERE yuyuebianhao = #{yuyuebianhao}
+		ORDER BY chuangjianshijian ASC
+	</select>
+
+
+
+</mapper>
