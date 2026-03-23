@@ -13,6 +13,8 @@
         <result property="zhanghao" column="zhanghao"/>
         <result property="shouji" column="shouji"/>
         <result property="tongzhibeizhu" column="tongzhibeizhu"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="jieshouzhuangtai" column="jieshouzhuangtai"/>
     </resultMap>
 
     <select id="selectListView"

@@ -23,6 +23,40 @@
 							</el-input>
 						</div>
 					</div>
+					<div class="search_view">
+						<div class="search_label">
+							发送状态：
+						</div>
+						<div class="search_box">
+							<el-select
+								class="search_sel"
+								clearable
+								v-model="searchQuery.fasongzhuangtai"
+								placeholder="发送状态"
+								>
+								<el-option label="待发送" :value="0"></el-option>
+								<el-option label="发送成功" :value="1"></el-option>
+								<el-option label="发送失败" :value="2"></el-option>
+							</el-select>
+						</div>
+					</div>
+					<div class="search_view">
+						<div class="search_label">
+							接收状态：
+						</div>
+						<div class="search_box">
+							<el-select
+								class="search_sel"
+								clearable
+								v-model="searchQuery.jieshouzhuangtai"
+								placeholder="接收状态"
+								>
+								<el-option label="未接收" :value="0"></el-option>
+								<el-option label="已接收" :value="1"></el-option>
+								<el-option label="已读" :value="2"></el-option>
+							</el-select>
+						</div>
+					</div>
 					<div class="search_btn_view">
 						<el-button class="search_btn" type="primary" @click="searchClick()" size="small">搜索</el-button>
 					</div>
@@ -139,6 +173,34 @@
 						{{scope.row.tongzhibeizhu}}
 					</template>
 				</el-table-column>
+				<el-table-column min-width="120"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="fasongzhuangtai"
+					label="发送状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.fasongzhuangtai==0" type="info">待发送</el-tag>
+						<el-tag v-else-if="scope.row.fasongzhuangtai==1" type="success">发送成功</el-tag>
+						<el-tag v-else-if="scope.row.fasongzhuangtai==2" type="danger">发送失败</el-tag>
+						<span v-else>-</span>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="120"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="jieshouzhuangtai"
+					label="接收状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.jieshouzhuangtai==0" type="info">未接收</el-tag>
+						<el-tag v-else-if="scope.row.jieshouzhuangtai==1" type="warning">已接收</el-tag>
+						<el-tag v-else-if="scope.row.jieshouzhuangtai==2" type="success">已读</el-tag>
+						<span v-else>-</span>
+					</template>
+				</el-table-column>
 				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">
@@ -240,6 +302,12 @@
 		}
 		if(searchQuery.value.zhanghao&&searchQuery.value.zhanghao!=''){
 			params['zhanghao'] = '%' + searchQuery.value.zhanghao + '%'
+		}
+		if(searchQuery.value.fasongzhuangtai!==undefined&&searchQuery.value.fasongzhuangtai!==''){
+			params['fasongzhuangtai'] = searchQuery.value.fasongzhuangtai
+		}
+		if(searchQuery.value.jieshouzhuangtai!==undefined&&searchQuery.value.jieshouzhuangtai!==''){
+			params['jieshouzhuangtai'] = searchQuery.value.jieshouzhuangtai
 		}
 		context.$http({
 			url: `${tableName}/page`,
