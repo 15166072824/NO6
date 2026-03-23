@@ -139,6 +139,41 @@
 						{{scope.row.tongzhibeizhu}}
 					</template>
 				</el-table-column>
+				<el-table-column min-width="120"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="songdazhuangtai"
+					label="发送状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.songdazhuangtai === '发送成功'" type="success">{{scope.row.songdazhuangtai}}</el-tag>
+						<el-tag v-else-if="scope.row.songdazhuangtai === '发送失败'" type="danger">{{scope.row.songdazhuangtai}}</el-tag>
+						<el-tag v-else type="info">{{scope.row.songdazhuangtai || '待发送'}}</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="100"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="chongshicishu"
+					label="重试次数">
+					<template #default="scope">
+						{{scope.row.chongshicishu || 0}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="cuowuxinxi"
+					label="错误信息">
+					<template #default="scope">
+						{{scope.row.cuowuxinxi}}
+					</template>
+				</el-table-column>
 				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">

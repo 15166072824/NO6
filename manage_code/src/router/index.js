@@ -22,6 +22,7 @@
 	import usersCenter from '@/views/users/center'
 	import yishengRegister from '@/views/yisheng/register'
 	import yishengCenter from '@/views/yisheng/center'
+	import tongzhijilu from '@/views/tongzhijilu/list'
 
 export const routes = [{
 		path: '/login',
@@ -78,6 +79,11 @@ export const routes = [{
 			path: '/jiuzhentongzhi',
 			name: '就诊通知',
 			component: jiuzhentongzhi
+		}
+		,{
+			path: '/tongzhijilu',
+			name: '通知发送记录',
+			component: tongzhijilu
 		}
 		,{
 			path: '/yaopinxinxi',
