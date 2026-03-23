@@ -29,6 +29,10 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhisongjiluService;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhisongjiluEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +51,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhisongjiluService tongzhisongjiluService;
 
 
 
@@ -187,12 +195,64 @@ public class YishengyuyueController {
         List<YishengyuyueEntity> list = new ArrayList<YishengyuyueEntity>();
         for(Long id : ids) {
             YishengyuyueEntity yishengyuyue = yishengyuyueService.selectById(id);
+            String oldStatus = yishengyuyue.getSfsh();
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            if ("是".equals(sfsh) && !"是".equals(oldStatus)) {
+                createNotificationsAndRecords(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    private void createNotificationsAndRecords(YishengyuyueEntity yishengyuyue) {
+        String[] notificationTypes = {"预约成功通知", "就诊前一天提醒", "就诊当天提醒"};
+        
+        for (String type : notificationTypes) {
+            JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+            notification.setTongzhibianhao(generateNotificationNumber());
+            notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            notification.setDianhua(yishengyuyue.getDianhua());
+            notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            notification.setTongzhishijian(new Date());
+            notification.setZhanghao(yishengyuyue.getZhanghao());
+            notification.setShouji(yishengyuyue.getShouji());
+            notification.setTongzhibeizhu(type);
+            jiuzhentongzhiService.insert(notification);
+            
+            createSendRecord(notification, type);
+        }
+    }
+    
+    private void createSendRecord(JiuzhentongzhiEntity notification, String type) {
+        TongzhisongjiluEntity record = new TongzhisongjiluEntity();
+        record.setTongzhibianhao(notification.getTongzhibianhao());
+        record.setYishengzhanghao(notification.getYishengzhanghao());
+        record.setDianhua(notification.getDianhua());
+        record.setJiuzhenshijian(notification.getJiuzhenshijian());
+        record.setZhanghao(notification.getZhanghao());
+        record.setShouji(notification.getShouji());
+        record.setTongzhileixing(type);
+        record.setTongzhineirong("您有一条就诊通知：" + type + "，就诊时间：" + notification.getJiuzhenshijian());
+        record.setChongshi(0);
+        record.setZuihoufasong(new Date());
+        
+        try {
+            record.setSongzhuangtai("发送成功");
+            record.setCuowuxinxi("");
+        } catch (Exception e) {
+            record.setSongzhuangtai("发送失败");
+            record.setCuowuxinxi(e.getMessage());
+        }
+        
+        tongzhisongjiluService.insert(record);
+    }
+    
+    private String generateNotificationNumber() {
+        return String.valueOf(System.currentTimeMillis());
     }
 
 

@@ -19,6 +19,7 @@
 	import messages from '@/views/messages/list'
 	import yisheng from '@/views/yisheng/list'
 	import config from '@/views/config/list'
+	import tongzhisongjilu from '@/views/tongzhisongjilu/list'
 	import usersCenter from '@/views/users/center'
 	import yishengRegister from '@/views/yisheng/register'
 	import yishengCenter from '@/views/yisheng/center'
@@ -88,6 +89,11 @@ export const routes = [{
 			path: '/syslog',
 			name: '操作日志',
 			component: syslog
+		}
+		,{
+			path: '/tongzhisongjilu',
+			name: '通知发送记录',
+			component: tongzhisongjilu
 		}
 		,{
 			path: '/rukujilu',
