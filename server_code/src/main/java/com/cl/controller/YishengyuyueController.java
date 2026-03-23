@@ -26,8 +26,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +51,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -190,9 +200,101 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            // 如果审核通过，自动发送所有通知
+            if("是".equals(sfsh)) {
+                sendAllNotifications(yishengyuyue);
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
+    }
+    
+    /**
+     * 发送所有通知（预约成功时立即发送所有后续提醒）
+     */
+    private void sendAllNotifications(YishengyuyueEntity yishengyuyue) {
+        // 生成通知编号
+        String tongzhibianhao = String.valueOf(System.currentTimeMillis());
+        
+        // 1. 创建就诊通知记录
+        JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+        jiuzhentongzhi.setTongzhibianhao(tongzhibianhao);
+        jiuzhentongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+        jiuzhentongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        jiuzhentongzhi.setTongzhishijian(new Date());
+        jiuzhentongzhi.setZhanghao(yishengyuyue.getZhanghao());
+        jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+        jiuzhentongzhi.setTongzhibeizhu("您的预约已审核通过，请按时就诊");
+        jiuzhentongzhi.setJieshouzhuangtai("未读");
+        jiuzhentongzhiService.insert(jiuzhentongzhi);
+        
+        // 2. 发送预约成功通知
+        String yuyueSuccessContent = String.format("【预约成功】尊敬的用户，您的预约（编号：%s）已审核通过。医生：%s，就诊时间：%s，请按时前往就诊。",
+                yishengyuyue.getYuyuebianhao(),
+                yishengyuyue.getYishengzhanghao(),
+                new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yishengyuyue.getYuyueshijian()));
+        
+        TongzhijiluEntity tongzhijilu1 = tongzhijiluService.createTongzhijilu(
+                yishengyuyue.getYuyuebianhao(),
+                tongzhibianhao,
+                yishengyuyue.getYishengzhanghao(),
+                yishengyuyue.getZhanghao(),
+                yishengyuyue.getShouji(),
+                "预约成功",
+                yuyueSuccessContent
+        );
+        
+        // 3. 发送就诊前一天提醒
+        String oneDayBeforeContent = String.format("【就诊提醒】尊敬的用户，您明天（%s）有就诊预约，医生：%s，请提前做好准备。",
+                new SimpleDateFormat("yyyy-MM-dd").format(yishengyuyue.getYuyueshijian()),
+                yishengyuyue.getYishengzhanghao());
+        
+        TongzhijiluEntity tongzhijilu2 = tongzhijiluService.createTongzhijilu(
+                yishengyuyue.getYuyuebianhao(),
+                tongzhibianhao + "_1",
+                yishengyuyue.getYishengzhanghao(),
+                yishengyuyue.getZhanghao(),
+                yishengyuyue.getShouji(),
+                "就诊前一天提醒",
+                oneDayBeforeContent
+        );
+        
+        // 4. 发送就诊前1小时提醒
+        String oneHourBeforeContent = String.format("【就诊提醒】尊敬的用户，您今天（%s）有就诊预约，医生：%s，请提前到达医院。",
+                new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yishengyuyue.getYuyueshijian()),
+                yishengyuyue.getYishengzhanghao());
+        
+        TongzhijiluEntity tongzhijilu3 = tongzhijiluService.createTongzhijilu(
+                yishengyuyue.getYuyuebianhao(),
+                tongzhibianhao + "_2",
+                yishengyuyue.getYishengzhanghao(),
+                yishengyuyue.getZhanghao(),
+                yishengyuyue.getShouji(),
+                "就诊前1小时提醒",
+                oneHourBeforeContent
+        );
+        
+        // 5. 模拟发送通知并更新状态
+        simulateSendAndUpdateStatus(tongzhijilu1);
+        simulateSendAndUpdateStatus(tongzhijilu2);
+        simulateSendAndUpdateStatus(tongzhijilu3);
+    }
+    
+    /**
+     * 模拟发送通知并更新状态
+     */
+    private void simulateSendAndUpdateStatus(TongzhijiluEntity tongzhijilu) {
+        // 模拟90%的成功率
+        double random = Math.random();
+        if(random > 0.1) {
+            // 发送成功
+            tongzhijiluService.updateSendStatus(tongzhijilu.getId(), "发送成功", null);
+        } else {
+            // 发送失败
+            tongzhijiluService.updateSendStatus(tongzhijilu.getId(), "发送失败", "网络异常或用户未在线");
+        }
     }
 
 

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="id" column="id"/>
+        <result property="addtime" column="addtime"/>
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="tongzhibianhao" column="tongzhibianhao"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="shouji" column="shouji"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="fasongshijian" column="fasongshijian"/>
+        <result property="jieshouzhuangtai" column="jieshouzhuangtai"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="zuizhongzhuangtai" column="zuizhongzhuangtai"/>
+        <result property="chulibeizhu" column="chulibeizhu"/>
+    </resultMap>
+
+    <select id="selectListView"
+        resultType="com.cl.entity.TongzhijiluEntity" >
+        SELECT * FROM tongzhijilu tongzhijilu
+        <where>
+        	${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <select id="selectListView"
+        resultType="com.cl.entity.TongzhijiluEntity" >
+        SELECT * FROM tongzhijilu tongzhijilu
+        <where>
+        	${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>
