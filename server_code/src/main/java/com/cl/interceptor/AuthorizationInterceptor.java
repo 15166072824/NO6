@@ -45,7 +45,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
 	// 跨域时会首先发送一个OPTIONS请求，这里我们给OPTIONS请求直接返回正常状态
 	if (request.getMethod().equals(RequestMethod.OPTIONS.name())) {
         	response.setStatus(HttpStatus.OK.value());
-            return false;
+            return true;
         }
         
         IgnoreAuth annotation;

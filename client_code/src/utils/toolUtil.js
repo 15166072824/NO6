@@ -296,9 +296,9 @@ const toolUtil = {
 			month = currentTime.getMonth() + 1 < 10 ? '0' + (currentTime.getMonth() + 1) : currentTime.getMonth() +
 			1,
 			day = currentTime.getDate() < 10 ? '0' + currentTime.getDate() : currentTime.getDate(),
-			hour = currentTime.getHours(),
-			minute = currentTime.getMinutes(),
-			second = currentTime.getSeconds();
+			hour = currentTime.getHours() < 10 ? '0' + currentTime.getHours() : currentTime.getHours(),
+			minute = currentTime.getMinutes() < 10 ? '0' + currentTime.getMinutes() : currentTime.getMinutes(),
+			second = currentTime.getSeconds() < 10 ? '0' + currentTime.getSeconds() : currentTime.getSeconds();
 		return year + "-" + month + "-" + day + " " + hour + ":" + minute + ":" + second;
 	},
 	/**
