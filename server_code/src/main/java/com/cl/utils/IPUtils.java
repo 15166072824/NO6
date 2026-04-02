@@ -37,6 +37,10 @@ public class IPUtils {
             if (StringUtils.isEmpty(ip) || "unknown".equalsIgnoreCase(ip)) {
                 ip = request.getRemoteAddr();
             }
+            // 多个代理情况，取第一个有效IP
+            if (StringUtils.isNotEmpty(ip) && ip.indexOf(",") > 0) {
+                ip = ip.substring(0, ip.indexOf(",")).trim();
+            }
         } catch (Exception e) {
         	logger.error("IPUtils ERROR ", e);
         }
