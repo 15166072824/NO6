@@ -28,6 +28,7 @@ import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+    
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -191,14 +195,12 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    @RequestMapping("/retry/{id}")
+    @SysLog("重试发送通知")
+    public R retry(@PathVariable("id") Long id){
+        boolean result = notificationService.retryNotification(id);
+        return R.ok(result ? "重试成功" : "重试失败");
+    }
 	
-
-
-
-
-
-
-
-
 
 }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="jilubianhao" column="jilubianhao"/>
+        <result property="tongzhiid" column="tongzhiid"/>
+        <result property="tongzhibianhao" column="tongzhibianhao"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="shouji" column="shouji"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="songshizhuangtai" column="songshizhuangtai"/>
+        <result property="songshicishu" column="songshicishu"/>
+        <result property="songshishijian" column="songshishijian"/>
+        <result property="cuowuxinxi" column="cuowuxinxi"/>
+        <result property="chulizhuangtai" column="chulizhuangtai"/>
+    </resultMap>
+
+    <select id="selectListView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+
+		SELECT  tongzhijilu.* FROM tongzhijilu  tongzhijilu 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.cl.entity.view.TongzhijiluView" >
+		SELECT * FROM tongzhijilu  tongzhijilu <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectValue" resultType="java.util.HashMap">
+		SELECT ${xColumn} as x,${yColumn} as y FROM tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+	<select id="selectTimeStatValue" resultType="java.util.HashMap">
+		SELECT date_format(addtime,'${timeStatType}') as x,count(*) as y FROM tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+		GROUP BY date_format(addtime,'${timeStatType}')
+	</select>
+
+	<select id="selectGroup" resultType="java.util.HashMap">
+		SELECT ${column} as name,count(*) as value FROM tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+		GROUP BY ${column}
+	</select>
+
+</mapper>
