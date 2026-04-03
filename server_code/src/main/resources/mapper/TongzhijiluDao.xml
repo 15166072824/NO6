@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.cl.dao.TongzhijiluDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.cl.entity.TongzhijiluEntity" id="tongzhijiluMap">
+        <result property="id" column="id"/>
+        <result property="addtime" column="addtime"/>
+        <result property="yuyuebianhao" column="yuyuebianhao"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="tongzhineirong" column="tongzhineirong"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="shouji" column="shouji"/>
+        <result property="fasongzhuangtai" column="fasongzhuangtai"/>
+        <result property="fasongshijian" column="fasongshijian"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="shibaiyuanyin" column="shibaiyuanyin"/>
+        <result property="yuyueshijian" column="yuyueshijian"/>
+        <result property="yishengzhanghao" column="yishengzhanghao"/>
+        <result property="yishengxingming" column="yishengxingming"/>
+    </resultMap>
+
+    <select id="selectListView"
+            resultType="com.cl.entity.view.TongzhijiluView">
+        SELECT tongzhijilu.* FROM tongzhijilu tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectView"
+            resultType="com.cl.entity.view.TongzhijiluView">
+        SELECT * FROM tongzhijilu tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectValue" resultType="map">
+        SELECT ${params.xColumn}, sum(${params.yColumn}) total FROM tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+        group by ${params.xColumn}
+    </select>
+
+    <select id="selectTimeStatValue" resultType="map">
+        <if test='params.timeStatType == "日"'>
+            SELECT DATE_FORMAT(${params.xColumn},'%Y-%m-%d') ${params.xColumn}, sum(${params.yColumn}) total FROM tongzhijilu
+            <where> 1=1 ${ew.sqlSegment}</where>
+            group by DATE_FORMAT(${params.xColumn},'%Y-%m-%d')
+        </if>
+        <if test='params.timeStatType == "月"'>
+            SELECT DATE_FORMAT(${params.xColumn},'%Y-%m') ${params.xColumn}, sum(${params.yColumn}) total FROM tongzhijilu
+            <where> 1=1 ${ew.sqlSegment}</where>
+            group by DATE_FORMAT(${params.xColumn},'%Y-%m')
+        </if>
+        <if test='params.timeStatType == "年"'>
+            SELECT DATE_FORMAT(${params.xColumn},'%Y') ${params.xColumn}, sum(${params.yColumn}) total FROM tongzhijilu
+            <where> 1=1 ${ew.sqlSegment}</where>
+            group by DATE_FORMAT(${params.xColumn},'%Y')
+        </if>
+    </select>
+
+    <select id="selectGroup" resultType="map">
+        SELECT ${params.column} ${params.column}, count(0) total FROM tongzhijilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+        group by ${params.column}
+    </select>
+
+    <!-- 查询需要重试的通知记录 -->
+    <select id="selectRetryList" resultType="com.cl.entity.TongzhijiluEntity">
+        SELECT * FROM tongzhijilu
+        WHERE fasongzhuangtai = 2
+        AND chongshicishu &lt; #{maxRetryCount}
+        ORDER BY addtime ASC
+    </select>
+
+    <!-- 根据预约编号查询通知记录 -->
+    <select id="selectByYuyuebianhao" resultType="com.cl.entity.TongzhijiluEntity">
+        SELECT * FROM tongzhijilu
+        WHERE yuyuebianhao = #{yuyuebianhao}
+        ORDER BY tongzhileixing ASC
+    </select>
+
+</mapper>

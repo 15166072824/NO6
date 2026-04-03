@@ -28,6 +28,7 @@ import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -149,6 +153,10 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约成功后立即创建所有后续通知记录
+        createAppointmentNotifications(yishengyuyue);
+        
         return R.ok();
     }
     
@@ -160,7 +168,35 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约成功后立即创建所有后续通知记录
+        createAppointmentNotifications(yishengyuyue);
+        
         return R.ok();
+    }
+    
+    /**
+     * 创建预约通知记录
+     */
+    private void createAppointmentNotifications(YishengyuyueEntity yishengyuyue) {
+        try {
+            // 获取医生姓名（如果有的话）
+            String yishengxingming = yishengyuyue.getYishengzhanghao();
+            
+            // 创建所有通知记录
+            tongzhijiluService.createAppointmentNotifications(
+                yishengyuyue.getYuyuebianhao(),
+                yishengyuyue.getZhanghao(),
+                yishengyuyue.getShouji(),
+                yishengyuyue.getYishengzhanghao(),
+                yishengxingming,
+                yishengyuyue.getYuyueshijian()
+            );
+        } catch (Exception e) {
+            // 记录日志，但不影响预约流程
+            System.err.println("创建预约通知记录失败：" + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
 
