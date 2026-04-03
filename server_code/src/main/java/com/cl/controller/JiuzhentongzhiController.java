@@ -191,14 +191,38 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 手动重发通知
+     */
+    @RequestMapping("/retrySend/{id}")
+    @SysLog("重发就诊通知")
+    public R retrySend(@PathVariable Long id){
+        boolean success = jiuzhentongzhiService.retrySendNotification(id);
+        if (success) {
+            return R.ok("重发成功");
+        } else {
+            return R.error("重发失败");
+        }
+    }
+    
+    /**
+     * 批量手动重发通知
+     */
+    @RequestMapping("/retrySendBatch")
+    @SysLog("批量重发就诊通知")
+    public R retrySendBatch(@RequestBody Long[] ids){
+        int successCount = 0;
+        for (Long id : ids) {
+            boolean success = jiuzhentongzhiService.retrySendNotification(id);
+            if (success) {
+                successCount++;
+            }
+        }
+        return R.ok("成功重发 " + successCount + " 条通知");
+    }
+    
 	
-
-
-
-
-
-
-
+	
 
 
 }

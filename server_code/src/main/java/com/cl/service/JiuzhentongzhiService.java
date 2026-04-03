@@ -27,6 +27,20 @@ public interface JiuzhentongzhiService extends IService<JiuzhentongzhiEntity> {
    	
    	PageUtils queryPage(Map<String, Object> params,Wrapper<JiuzhentongzhiEntity> wrapper);
    	
-   
+   	/**
+   	 * 重试发送失败的通知
+   	 */
+   	void retrySendFailedNotifications();
+   	
+   	/**
+   	 * 手动重发单个通知
+   	 */
+   	boolean retrySendNotification(Long id);
+   	
+   	/**
+   	 * 发送通知
+   	 */
+   	boolean sendNotification(JiuzhentongzhiEntity tongzhi);
+   	
 }
 
