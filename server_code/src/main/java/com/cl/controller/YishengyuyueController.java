@@ -26,14 +26,19 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhisongjiluEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhisongjiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+import java.text.SimpleDateFormat;
 
 /**
  * 医生预约
@@ -47,6 +52,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhisongjiluService tongzhisongjiluService;
 
 
 
@@ -157,9 +166,38 @@ public class YishengyuyueController {
      */
     @SysLog("新增医生预约")
     @RequestMapping("/add")
+    @Transactional
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        String baseNo = sdf.format(new Date());
+        
+        String[] tongzhiTypes = {"预约成功提醒", "就诊前1天提醒", "就诊前2小时提醒", "就诊当天提醒"};
+        for (int i = 0; i < tongzhiTypes.length; i++) {
+            JiuzhentongzhiEntity tongzhi = new JiuzhentongzhiEntity();
+            tongzhi.setTongzhibianhao(baseNo + String.format("%02d", i));
+            tongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            tongzhi.setDianhua(yishengyuyue.getDianhua());
+            tongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            tongzhi.setTongzhishijian(new Date());
+            tongzhi.setZhanghao(yishengyuyue.getZhanghao());
+            tongzhi.setShouji(yishengyuyue.getShouji());
+            tongzhi.setTongzhibeizhu(tongzhiTypes[i] + "：您预约的就诊时间为" + sdf.format(yishengyuyue.getYuyueshijian()));
+            jiuzhentongzhiService.insert(tongzhi);
+            
+            TongzhisongjiluEntity songjilu = new TongzhisongjiluEntity();
+            songjilu.setJiuzhentongzhiId(tongzhi.getId());
+            songjilu.setTongzhibianhao(tongzhi.getTongzhibianhao());
+            songjilu.setZhanghao(tongzhi.getZhanghao());
+            songjilu.setShouji(tongzhi.getShouji());
+            songjilu.setZhuangtai("待发送");
+            songjilu.setChongshicishu(0);
+            songjilu.setFasongshijian(new Date());
+            tongzhisongjiluService.insert(songjilu);
+        }
+        
         return R.ok();
     }
 
