@@ -26,8 +26,10 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +49,8 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -149,6 +153,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +165,91 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    /**
+     * 创建并发送所有就诊通知
+     */
+    private void createAndSendNotifications(YishengyuyueEntity yuyue) {
+        try {
+            String[] notifications = {
+                "您的预约已成功，请按时就诊！",
+                "就诊前一天提醒：请记得您明天的预约！",
+                "就诊当天提醒：您的预约就在今天！"
+            };
+            
+            for (int i = 0; i < notifications.length; i++) {
+                JiuzhentongzhiEntity tongzhi = new JiuzhentongzhiEntity();
+                tongzhi.setTongzhibianhao(generateNotificationNo());
+                tongzhi.setYishengzhanghao(yuyue.getYishengzhanghao());
+                tongzhi.setDianhua(yuyue.getDianhua());
+                tongzhi.setJiuzhenshijian(yuyue.getYuyueshijian());
+                tongzhi.setZhanghao(yuyue.getZhanghao());
+                tongzhi.setShouji(yuyue.getShouji());
+                tongzhi.setTongzhibeizhu(notifications[i]);
+                tongzhi.setTongzhishijian(new Date());
+                tongzhi.setTongzhizhuangtai(0);
+                tongzhi.setChongshicishu(0);
+                tongzhi.setAddtime(new Date());
+                
+                jiuzhentongzhiService.insert(tongzhi);
+                
+                sendNotification(tongzhi);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * 发送单个通知
+     */
+    private void sendNotification(JiuzhentongzhiEntity tongzhi) {
+        try {
+            tongzhi.setZuihoufasongshijian(new Date());
+            
+            boolean sendSuccess = doSendNotification(tongzhi);
+            
+            if (sendSuccess) {
+                tongzhi.setTongzhizhuangtai(1);
+                tongzhi.setFasongjieguo("发送成功");
+            } else {
+                tongzhi.setTongzhizhuangtai(2);
+                tongzhi.setFasongjieguo("发送失败");
+            }
+            
+            jiuzhentongzhiService.updateById(tongzhi);
+        } catch (Exception e) {
+            tongzhi.setTongzhizhuangtai(2);
+            tongzhi.setFasongjieguo("发送异常：" + e.getMessage());
+            tongzhi.setZuihoufasongshijian(new Date());
+            jiuzhentongzhiService.updateById(tongzhi);
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * 实际发送通知的方法（这里模拟发送，实际可以对接短信、微信等）
+     */
+    private boolean doSendNotification(JiuzhentongzhiEntity tongzhi) {
+        try {
+            System.out.println("正在发送通知给用户：" + tongzhi.getZhanghao());
+            System.out.println("通知内容：" + tongzhi.getTongzhibeizhu());
+            System.out.println("通知时间：" + new Date());
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * 生成通知编号
+     */
+    private String generateNotificationNo() {
+        return String.valueOf(System.currentTimeMillis());
     }
 
 

@@ -103,6 +103,28 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知状态：0-待发送，1-已发送，2-发送失败
+	 */
+	private Integer tongzhizhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+	private Integer chongshicishu;
+	
+	/**
+	 * 发送结果
+	 */
+	private String fasongjieguo;
+	
+	/**
+	 * 最后发送时间
+	 */
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date zuihoufasongshijian;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +238,62 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	
+	/**
+	 * 设置：通知状态
+	 */
+	public void setTongzhizhuangtai(Integer tongzhizhuangtai) {
+		this.tongzhizhuangtai = tongzhizhuangtai;
+	}
+	
+	/**
+	 * 获取：通知状态
+	 */
+	public Integer getTongzhizhuangtai() {
+		return tongzhizhuangtai;
+	}
+	
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	
+	/**
+	 * 设置：发送结果
+	 */
+	public void setFasongjieguo(String fasongjieguo) {
+		this.fasongjieguo = fasongjieguo;
+	}
+	
+	/**
+	 * 获取：发送结果
+	 */
+	public String getFasongjieguo() {
+		return fasongjieguo;
+	}
+	
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setZuihoufasongshijian(Date zuihoufasongshijian) {
+		this.zuihoufasongshijian = zuihoufasongshijian;
+	}
+	
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getZuihoufasongshijian() {
+		return zuihoufasongshijian;
 	}
 
 }
