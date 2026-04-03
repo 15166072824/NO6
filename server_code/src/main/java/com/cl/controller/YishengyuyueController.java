@@ -26,8 +26,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.TongzhisongjiluEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.TongzhisongjiluService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +51,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+
+    @Autowired
+    private TongzhisongjiluService tongzhisongjiluService;
+
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -146,9 +156,14 @@ public class YishengyuyueController {
      */
     @RequestMapping("/save")
     @SysLog("新增医生预约")
+    @Transactional
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约成功后立即创建所有后续通知
+        createNotifications(yishengyuyue);
+        
         return R.ok();
     }
     
@@ -157,10 +172,128 @@ public class YishengyuyueController {
      */
     @SysLog("新增医生预约")
     @RequestMapping("/add")
+    @Transactional
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        
+        // 预约成功后立即创建所有后续通知
+        createNotifications(yishengyuyue);
+        
         return R.ok();
+    }
+    
+    /**
+     * 创建通知记录 - 预约成功后立即发送所有后续提醒
+     */
+    private void createNotifications(YishengyuyueEntity yishengyuyue) {
+        Date yuyueShijian = yishengyuyue.getYuyueshijian();
+        if(yuyueShijian == null) {
+            return;
+        }
+        
+        String yuyuebianhao = yishengyuyue.getYuyuebianhao();
+        String yishengzhanghao = yishengyuyue.getYishengzhanghao();
+        String zhanghao = yishengyuyue.getZhanghao();
+        String shouji = yishengyuyue.getShouji();
+        String dianhua = yishengyuyue.getDianhua();
+        
+        // 生成通知编号
+        String tongzhibianhao = System.currentTimeMillis() + "";
+        
+        // 1. 立即发送预约成功通知
+        TongzhisongjiluEntity tongzhi1 = new TongzhisongjiluEntity();
+        tongzhi1.setTongzhibianhao(tongzhibianhao);
+        tongzhi1.setYuyuebianhao(yuyuebianhao);
+        tongzhi1.setYishengzhanghao(yishengzhanghao);
+        tongzhi1.setZhanghao(zhanghao);
+        tongzhi1.setShouji(shouji);
+        tongzhi1.setTongzhileixing("预约成功");
+        tongzhi1.setTongzhineirong("您已成功预约" + yishengzhanghao + "医生的就诊服务，就诊时间：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueShijian) + "，请准时到达。");
+        tongzhi1.setJihuafasongshijian(new Date());
+        tongzhi1.setShijifasongshijian(new Date());
+        tongzhi1.setFasongzhuangtai("发送成功");
+        tongzhi1.setJieshouzhuangtai("已接收");
+        tongzhi1.setZhongcishu(0);
+        tongzhi1.setChulizhuangtai("已处理");
+        tongzhi1.setChulishijian(new Date());
+        tongzhi1.setChulibeizhu("系统自动处理");
+        tongzhisongjiluService.insert(tongzhi1);
+        
+        // 同时创建就诊通知记录
+        JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+        jiuzhentongzhi.setTongzhibianhao(tongzhibianhao);
+        jiuzhentongzhi.setYishengzhanghao(yishengzhanghao);
+        jiuzhentongzhi.setDianhua(dianhua);
+        jiuzhentongzhi.setJiuzhenshijian(yuyueShijian);
+        jiuzhentongzhi.setTongzhishijian(new Date());
+        jiuzhentongzhi.setZhanghao(zhanghao);
+        jiuzhentongzhi.setShouji(shouji);
+        jiuzhentongzhi.setTongzhibeizhu("预约成功通知");
+        jiuzhentongzhiService.insert(jiuzhentongzhi);
+        
+        // 2. 创建就诊前1天通知
+        Calendar cal1 = Calendar.getInstance();
+        cal1.setTime(yuyueShijian);
+        cal1.add(Calendar.DAY_OF_YEAR, -1);
+        cal1.set(Calendar.HOUR_OF_DAY, 9);
+        cal1.set(Calendar.MINUTE, 0);
+        cal1.set(Calendar.SECOND, 0);
+        
+        TongzhisongjiluEntity tongzhi2 = new TongzhisongjiluEntity();
+        tongzhi2.setTongzhibianhao(tongzhibianhao);
+        tongzhi2.setYuyuebianhao(yuyuebianhao);
+        tongzhi2.setYishengzhanghao(yishengzhanghao);
+        tongzhi2.setZhanghao(zhanghao);
+        tongzhi2.setShouji(shouji);
+        tongzhi2.setTongzhileixing("就诊前1天");
+        tongzhi2.setTongzhineirong("温馨提醒：您明天有就诊预约，就诊时间：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueShijian) + "，请准时到达。");
+        tongzhi2.setJihuafasongshijian(cal1.getTime());
+        tongzhi2.setFasongzhuangtai("待发送");
+        tongzhi2.setJieshouzhuangtai("未知");
+        tongzhi2.setZhongcishu(0);
+        tongzhi2.setChulizhuangtai("未处理");
+        tongzhisongjiluService.insert(tongzhi2);
+        
+        // 3. 创建就诊前2小时通知
+        Calendar cal2 = Calendar.getInstance();
+        cal2.setTime(yuyueShijian);
+        cal2.add(Calendar.HOUR_OF_DAY, -2);
+        
+        TongzhisongjiluEntity tongzhi3 = new TongzhisongjiluEntity();
+        tongzhi3.setTongzhibianhao(tongzhibianhao);
+        tongzhi3.setYuyuebianhao(yuyuebianhao);
+        tongzhi3.setYishengzhanghao(yishengzhanghao);
+        tongzhi3.setZhanghao(zhanghao);
+        tongzhi3.setShouji(shouji);
+        tongzhi3.setTongzhileixing("就诊前2小时");
+        tongzhi3.setTongzhineirong("温馨提醒：您今天有就诊预约，就诊时间：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueShijian) + "，请提前到达。");
+        tongzhi3.setJihuafasongshijian(cal2.getTime());
+        tongzhi3.setFasongzhuangtai("待发送");
+        tongzhi3.setJieshouzhuangtai("未知");
+        tongzhi3.setZhongcishu(0);
+        tongzhi3.setChulizhuangtai("未处理");
+        tongzhisongjiluService.insert(tongzhi3);
+        
+        // 4. 创建就诊前30分钟通知
+        Calendar cal3 = Calendar.getInstance();
+        cal3.setTime(yuyueShijian);
+        cal3.add(Calendar.MINUTE, -30);
+        
+        TongzhisongjiluEntity tongzhi4 = new TongzhisongjiluEntity();
+        tongzhi4.setTongzhibianhao(tongzhibianhao);
+        tongzhi4.setYuyuebianhao(yuyuebianhao);
+        tongzhi4.setYishengzhanghao(yishengzhanghao);
+        tongzhi4.setZhanghao(zhanghao);
+        tongzhi4.setShouji(shouji);
+        tongzhi4.setTongzhileixing("就诊前30分钟");
+        tongzhi4.setTongzhineirong("紧急提醒：您的就诊预约即将开始，就诊时间：" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(yuyueShijian) + "，请尽快到达。");
+        tongzhi4.setJihuafasongshijian(cal3.getTime());
+        tongzhi4.setFasongzhuangtai("待发送");
+        tongzhi4.setJieshouzhuangtai("未知");
+        tongzhi4.setZhongcishu(0);
+        tongzhi4.setChulizhuangtai("未处理");
+        tongzhisongjiluService.insert(tongzhi4);
     }
 
 
