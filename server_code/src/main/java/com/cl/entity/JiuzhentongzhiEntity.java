@@ -103,6 +103,36 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知类型
+	 */
+					
+	private String tongzhileixing;
+	
+	/**
+	 * 发送状态
+	 */
+					
+	private String songshizhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer chongshicishu;
+	
+	/**
+	 * 预约ID
+	 */
+					
+	private Long yuyueid;
+	
+	/**
+	 * 预约编号
+	 */
+					
+	private String yuyuebianhao;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +246,66 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhileixing(String tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public String getTongzhileixing() {
+		return tongzhileixing;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSongshizhuangtai(String songshizhuangtai) {
+		this.songshizhuangtai = songshizhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getSongshizhuangtai() {
+		return songshizhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	/**
+	 * 设置：预约ID
+	 */
+	public void setYuyueid(Long yuyueid) {
+		this.yuyueid = yuyueid;
+	}
+	/**
+	 * 获取：预约ID
+	 */
+	public Long getYuyueid() {
+		return yuyueid;
+	}
+	/**
+	 * 设置：预约编号
+	 */
+	public void setYuyuebianhao(String yuyuebianhao) {
+		this.yuyuebianhao = yuyuebianhao;
+	}
+	/**
+	 * 获取：预约编号
+	 */
+	public String getYuyuebianhao() {
+		return yuyuebianhao;
 	}
 
 }
