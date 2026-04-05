@@ -103,9 +103,33 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知类型
+	 */
+					
+	private String tongzhileixing;
+	
+	/**
+	 * 发送状态
+	 */
+					
+	private String songzhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer chongshicishu;
+	
+	/**
+	 * 错误信息
+	 */
+					
+	private String cuowuxinxi;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat
+	@DateTimeFormat 		
 	private Date addtime;
 
 	public Date getAddtime() {
@@ -216,6 +240,54 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhileixing(String tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public String getTongzhileixing() {
+		return tongzhileixing;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSongzhuangtai(String songzhuangtai) {
+		this.songzhuangtai = songzhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getSongzhuangtai() {
+		return songzhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongshicishu(Integer chongshicishu) {
+		this.chongshicishu = chongshicishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongshicishu() {
+		return chongshicishu;
+	}
+	/**
+	 * 设置：错误信息
+	 */
+	public void setCuowuxinxi(String cuowuxinxi) {
+		this.cuowuxinxi = cuowuxinxi;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getCuowuxinxi() {
+		return cuowuxinxi;
 	}
 
 }
