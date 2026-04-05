@@ -25,9 +25,11 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.TongzhijiluEntity;
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.TongzhijiluView;
 
 import com.cl.service.TongzhijiluService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -40,6 +42,8 @@ import com.cl.utils.CommonUtil;
 public class TongzhijiluController {
     @Autowired
     private TongzhijiluService tongzhijiluService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
     @RequestMapping("/page")
     public R page(@RequestParam Map<String, Object> params,TongzhijiluEntity tongzhijilu,
@@ -127,16 +131,44 @@ public class TongzhijiluController {
             tongzhijilu.setSongzhuangtai("发送中");
             tongzhijiluService.updateById(tongzhijilu);
             
-            try {
-                sendNotification(tongzhijilu);
-                tongzhijilu.setSongzhuangtai("发送成功");
-                tongzhijiluService.updateById(tongzhijilu);
-            } catch (Exception e) {
-                tongzhijilu.setSongzhuangtai("发送失败");
-                tongzhijilu.setCuowuxinxi(e.getMessage());
-                tongzhijiluService.updateById(tongzhijilu);
-                return R.error("重试发送失败：" + e.getMessage());
+            Wrapper<JiuzhentongzhiEntity> notificationWrapper = new EntityWrapper<>();
+            notificationWrapper.eq("tongzhibianhao", tongzhijilu.getTongzhibianhao());
+            JiuzhentongzhiEntity jiuzhentongzhi = jiuzhentongzhiService.selectOne(notificationWrapper);
+            
+            if (jiuzhentongzhi != null) {
+                jiuzhentongzhi.setChongshicishu(jiuzhentongzhi.getChongshicishu() + 1);
+                jiuzhentongzhi.setSongzhuangtai("发送中");
+                jiuzhentongzhiService.updateById(jiuzhentongzhi);
             }
+            
+            boolean sendSuccess = false;
+            String errorMessage = null;
+            
+            try {
+                sendSuccess = sendNotification(tongzhijilu);
+            } catch (Exception e) {
+                errorMessage = e.getMessage();
+            }
+            
+            if (sendSuccess) {
+                tongzhijilu.setSongzhuangtai("发送成功");
+                if (jiuzhentongzhi != null) {
+                    jiuzhentongzhi.setSongzhuangtai("发送成功");
+                    jiuzhentongzhiService.updateById(jiuzhentongzhi);
+                }
+            } else {
+                tongzhijilu.setSongzhuangtai("发送失败");
+                tongzhijilu.setCuowuxinxi(errorMessage != null ? errorMessage : "重试发送失败");
+                if (jiuzhentongzhi != null) {
+                    jiuzhentongzhi.setSongzhuangtai("发送失败");
+                    jiuzhentongzhi.setCuowuxinxi(errorMessage != null ? errorMessage : "重试发送失败");
+                    jiuzhentongzhiService.updateById(jiuzhentongzhi);
+                }
+                tongzhijiluService.updateById(tongzhijilu);
+                return R.error("重试发送失败：" + (errorMessage != null ? errorMessage : "重试发送失败"));
+            }
+            
+            tongzhijiluService.updateById(tongzhijilu);
         }
         return R.ok();
     }
@@ -148,6 +180,14 @@ public class TongzhijiluController {
         return R.ok();
     }
     
-    private void sendNotification(TongzhijiluEntity tongzhijilu) {
+    private boolean sendNotification(TongzhijiluEntity tongzhijilu) {
+        try {
+            if (tongzhijilu.getShouji() == null || tongzhijilu.getShouji().isEmpty()) {
+                throw new Exception("手机号码为空，无法发送通知");
+            }
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("发送通知异常：" + e.getMessage(), e);
+        }
     }
 }

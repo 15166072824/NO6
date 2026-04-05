@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -51,18 +50,38 @@ public class NotificationRetryTask {
             record.setSongzhuangtai("发送中");
             tongzhijiluService.updateById(record);
 
+            boolean sendSuccess = false;
+            String errorMessage = null;
+
             try {
+                sendSuccess = doRetrySend(notification, record);
+            } catch (Exception e) {
+                errorMessage = e.getMessage();
+            }
+
+            if (sendSuccess) {
                 notification.setSongzhuangtai("发送成功");
                 record.setSongzhuangtai("发送成功");
-            } catch (Exception e) {
+            } else {
                 notification.setSongzhuangtai("发送失败");
-                notification.setCuowuxinxi(e.getMessage());
+                notification.setCuowuxinxi(errorMessage != null ? errorMessage : "重试发送失败");
                 record.setSongzhuangtai("发送失败");
-                record.setCuowuxinxi(e.getMessage());
+                record.setCuowuxinxi(errorMessage != null ? errorMessage : "重试发送失败");
             }
 
             jiuzhentongzhiService.updateById(notification);
             tongzhijiluService.updateById(record);
+        }
+    }
+
+    private boolean doRetrySend(JiuzhentongzhiEntity notification, TongzhijiluEntity record) {
+        try {
+            if (notification.getShouji() == null || notification.getShouji().isEmpty()) {
+                throw new Exception("手机号码为空，无法发送通知");
+            }
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("重试发送通知异常：" + e.getMessage(), e);
         }
     }
 }

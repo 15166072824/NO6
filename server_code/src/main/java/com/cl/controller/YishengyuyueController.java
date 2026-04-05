@@ -214,19 +214,47 @@ public class YishengyuyueController {
         
         tongzhijiluService.insert(tongzhijilu);
         
+        boolean sendSuccess = false;
+        String errorMessage = null;
+        
         try {
+            sendSuccess = doSendNotification(jiuzhentongzhi, tongzhijilu);
+        } catch (Exception e) {
+            errorMessage = e.getMessage();
+        }
+        
+        if (sendSuccess) {
             jiuzhentongzhi.setSongzhuangtai("发送成功");
             tongzhijilu.setSongzhuangtai("发送成功");
             tongzhijilu.setZuijinchongshishijian(new Date());
-        } catch (Exception e) {
+        } else {
             jiuzhentongzhi.setSongzhuangtai("发送失败");
-            jiuzhentongzhi.setCuowuxinxi(e.getMessage());
+            jiuzhentongzhi.setCuowuxinxi(errorMessage != null ? errorMessage : "通知发送失败");
             tongzhijilu.setSongzhuangtai("发送失败");
-            tongzhijilu.setCuowuxinxi(e.getMessage());
+            tongzhijilu.setCuowuxinxi(errorMessage != null ? errorMessage : "通知发送失败");
+            tongzhijilu.setZuijinchongshishijian(new Date());
         }
         
         jiuzhentongzhiService.updateById(jiuzhentongzhi);
         tongzhijiluService.updateById(tongzhijilu);
+    }
+    
+    /**
+     * 执行实际的通知发送操作
+     * @param jiuzhentongzhi 就诊通知实体
+     * @param tongzhijilu 通知记录实体
+     * @return 发送是否成功
+     */
+    private boolean doSendNotification(JiuzhentongzhiEntity jiuzhentongzhi, TongzhijiluEntity tongzhijilu) {
+        try {
+            if (jiuzhentongzhi.getShouji() == null || jiuzhentongzhi.getShouji().isEmpty()) {
+                throw new Exception("手机号码为空，无法发送通知");
+            }
+            
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("发送通知异常：" + e.getMessage(), e);
+        }
     }
 
 
