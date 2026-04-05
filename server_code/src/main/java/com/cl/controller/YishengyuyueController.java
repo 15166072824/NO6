@@ -24,9 +24,12 @@ import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
+import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
 
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationSendService;
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
@@ -47,6 +50,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private NotificationSendService notificationSendService;
 
 
 
@@ -145,10 +152,12 @@ public class YishengyuyueController {
      * 后端保存
      */
     @RequestMapping("/save")
+    @Transactional
     @SysLog("新增医生预约")
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotification(yishengyuyue);
         return R.ok();
     }
     
@@ -157,10 +166,32 @@ public class YishengyuyueController {
      */
     @SysLog("新增医生预约")
     @RequestMapping("/add")
+    @Transactional
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotification(yishengyuyue);
         return R.ok();
+    }
+    
+    private void createAndSendNotification(YishengyuyueEntity yishengyuyue) {
+        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+        notification.setTongzhibianhao(System.currentTimeMillis() + "");
+        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+        notification.setDianhua(yishengyuyue.getDianhua());
+        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+        notification.setTongzhishijian(new Date());
+        notification.setZhanghao(yishengyuyue.getZhanghao());
+        notification.setShouji(yishengyuyue.getShouji());
+        notification.setTongzhibeizhu("您已成功预约就诊，请按时前往医院！");
+        notification.setYuyuebianhao(yishengyuyue.getYuyuebianhao());
+        notification.setSongzhuangtai("待发送");
+        notification.setChongshicishu(0);
+        notification.setAddtime(new Date());
+        
+        jiuzhentongzhiService.insert(notification);
+        
+        notificationSendService.sendNotification(notification);
     }
 
 
