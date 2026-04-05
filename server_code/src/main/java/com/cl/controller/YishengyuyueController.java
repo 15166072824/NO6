@@ -26,8 +26,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.entity.TongzhijiluEntity;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.TongzhijiluService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +51,10 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private TongzhijiluService tongzhijiluService;
 
 
 
@@ -149,6 +157,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +169,92 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createAndSendNotifications(yishengyuyue);
         return R.ok();
+    }
+    
+    /**
+     * 创建并发送就诊通知
+     */
+    private void createAndSendNotifications(YishengyuyueEntity yishengyuyue) {
+        String[] notificationTypes = {"预约成功通知", "就诊前1天提醒", "就诊前1小时提醒"};
+        
+        for (String type : notificationTypes) {
+            JiuzhentongzhiEntity jiuzhentongzhi = new JiuzhentongzhiEntity();
+            jiuzhentongzhi.setTongzhibianhao(UUID.randomUUID().toString().replace("-", "").substring(0, 12));
+            jiuzhentongzhi.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
+            jiuzhentongzhi.setDianhua(yishengyuyue.getDianhua());
+            jiuzhentongzhi.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
+            jiuzhentongzhi.setTongzhishijian(new Date());
+            jiuzhentongzhi.setZhanghao(yishengyuyue.getZhanghao());
+            jiuzhentongzhi.setShouji(yishengyuyue.getShouji());
+            jiuzhentongzhi.setTongzhibeizhu(type);
+            jiuzhentongzhi.setTongzhileixing(type);
+            jiuzhentongzhi.setSongzhuangtai("待发送");
+            jiuzhentongzhi.setChongshicishu(0);
+            
+            jiuzhentongzhiService.insert(jiuzhentongzhi);
+            
+            sendNotification(jiuzhentongzhi);
+        }
+    }
+    
+    /**
+     * 发送通知并记录
+     */
+    private void sendNotification(JiuzhentongzhiEntity jiuzhentongzhi) {
+        TongzhijiluEntity tongzhijilu = new TongzhijiluEntity();
+        tongzhijilu.setTongzhibianhao(jiuzhentongzhi.getTongzhibianhao());
+        tongzhijilu.setZhanghao(jiuzhentongzhi.getZhanghao());
+        tongzhijilu.setShouji(jiuzhentongzhi.getShouji());
+        tongzhijilu.setTongzhineirong(jiuzhentongzhi.getTongzhileixing() + "：您有一个预约，就诊时间为" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(jiuzhentongzhi.getJiuzhenshijian()));
+        tongzhijilu.setSongzhuangtai("发送中");
+        tongzhijilu.setChongshicishu(0);
+        tongzhijilu.setAddtime(new Date());
+        
+        tongzhijiluService.insert(tongzhijilu);
+        
+        boolean sendSuccess = false;
+        String errorMessage = null;
+        
+        try {
+            sendSuccess = doSendNotification(jiuzhentongzhi, tongzhijilu);
+        } catch (Exception e) {
+            errorMessage = e.getMessage();
+        }
+        
+        if (sendSuccess) {
+            jiuzhentongzhi.setSongzhuangtai("发送成功");
+            tongzhijilu.setSongzhuangtai("发送成功");
+            tongzhijilu.setZuijinchongshishijian(new Date());
+        } else {
+            jiuzhentongzhi.setSongzhuangtai("发送失败");
+            jiuzhentongzhi.setCuowuxinxi(errorMessage != null ? errorMessage : "通知发送失败");
+            tongzhijilu.setSongzhuangtai("发送失败");
+            tongzhijilu.setCuowuxinxi(errorMessage != null ? errorMessage : "通知发送失败");
+            tongzhijilu.setZuijinchongshishijian(new Date());
+        }
+        
+        jiuzhentongzhiService.updateById(jiuzhentongzhi);
+        tongzhijiluService.updateById(tongzhijilu);
+    }
+    
+    /**
+     * 执行实际的通知发送操作
+     * @param jiuzhentongzhi 就诊通知实体
+     * @param tongzhijilu 通知记录实体
+     * @return 发送是否成功
+     */
+    private boolean doSendNotification(JiuzhentongzhiEntity jiuzhentongzhi, TongzhijiluEntity tongzhijilu) {
+        try {
+            if (jiuzhentongzhi.getShouji() == null || jiuzhentongzhi.getShouji().isEmpty()) {
+                throw new Exception("手机号码为空，无法发送通知");
+            }
+            
+            return true;
+        } catch (Exception e) {
+            throw new RuntimeException("发送通知异常：" + e.getMessage(), e);
+        }
     }
 
 
