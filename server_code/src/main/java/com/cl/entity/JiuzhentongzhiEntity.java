@@ -103,6 +103,42 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知类型：预约成功提醒、就诊前1天提醒、就诊前1小时提醒等
+	 */
+					
+	private String tongzhileixing;
+	
+	/**
+	 * 发送状态：待发送、发送中、发送成功、发送失败
+	 */
+					
+	private String songzhuangtai;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer chongcishu;
+	
+	/**
+	 * 最大重试次数
+	 */
+					
+	private Integer maxchongcishu;
+	
+	/**
+	 * 错误信息
+	 */
+					
+	private String cuowuxinxi;
+	
+	/**
+	 * 关联的预约ID
+	 */
+					
+	private Long yuyueid;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +252,78 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhileixing(String tongzhileixing) {
+		this.tongzhileixing = tongzhileixing;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public String getTongzhileixing() {
+		return tongzhileixing;
+	}
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSongzhuangtai(String songzhuangtai) {
+		this.songzhuangtai = songzhuangtai;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public String getSongzhuangtai() {
+		return songzhuangtai;
+	}
+	/**
+	 * 设置：重试次数
+	 */
+	public void setChongcishu(Integer chongcishu) {
+		this.chongcishu = chongcishu;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getChongcishu() {
+		return chongcishu;
+	}
+	/**
+	 * 设置：最大重试次数
+	 */
+	public void setMaxchongcishu(Integer maxchongcishu) {
+		this.maxchongcishu = maxchongcishu;
+	}
+	/**
+	 * 获取：最大重试次数
+	 */
+	public Integer getMaxchongcishu() {
+		return maxchongcishu;
+	}
+	/**
+	 * 设置：错误信息
+	 */
+	public void setCuowuxinxi(String cuowuxinxi) {
+		this.cuowuxinxi = cuowuxinxi;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getCuowuxinxi() {
+		return cuowuxinxi;
+	}
+	/**
+	 * 设置：关联的预约ID
+	 */
+	public void setYuyueid(Long yuyueid) {
+		this.yuyueid = yuyueid;
+	}
+	/**
+	 * 获取：关联的预约ID
+	 */
+	public Long getYuyueid() {
+		return yuyueid;
 	}
 
 }

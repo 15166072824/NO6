@@ -28,6 +28,7 @@ import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,8 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -191,14 +194,40 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 手动重试发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重试发送就诊通知")
+    public R retry(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null) {
+                notificationService.retryNotification(notification);
+            }
+        }
+        return R.ok();
+    }
+    
+    /**
+     * 重新发送通知
+     */
+    @RequestMapping("/resend")
+    @SysLog("重新发送就诊通知")
+    public R resend(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null) {
+                notification.setChongcishu(0);
+                notification.setSongzhuangtai("待发送");
+                notification.setCuowuxinxi(null);
+                jiuzhentongzhiService.updateById(notification);
+                notificationService.sendNotification(notification);
+            }
+        }
+        return R.ok();
+    }
 	
-
-
-
-
-
-
-
 
 
 }
