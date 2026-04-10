@@ -1,0 +1,13 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "maven.terminal.favorites": [
+        {
+            "command": "compiler",
+            "debug": false
+        },
+        {
+            "command": "compiler",
+            "debug": false
+        }
+    ]
+}

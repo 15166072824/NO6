@@ -133,6 +133,30 @@
 					:sortable='true'
 					align="left"
 					header-align="left"
+					prop="tongzhiType"
+					label="通知类型">
+					<template #default="scope">
+						{{getNotificationTypeDesc(scope.row.tongzhiType)}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="sendStatus"
+					label="发送状态">
+					<template #default="scope">
+						<el-tag :type="getSendStatusType(scope.row.sendStatus)">
+							{{getSendStatusDesc(scope.row.sendStatus)}}
+						</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
 					prop="tongzhibeizhu"
 					label="通知备注">
 					<template #default="scope">
@@ -203,6 +227,7 @@
 	const avatar = ref(store.state.user.avatar)
 	const context = getCurrentInstance()?.appContext.config.globalProperties;
 	import formModel from './formModel.vue'
+	import { getSendStatusDesc, getNotificationTypeDesc, SendStatusEnum } from '@/utils/notificationEnum'
 	//基础信息
 
 	const tableName = 'jiuzhentongzhi'
@@ -389,6 +414,21 @@
 			jiuzhenqiandaoFormModelRef.value.init(row.id,'cross','签到',row,'jiuzhentongzhi',statusColumnName,tips,statusColumnValue)
 		})
     }
+	const getSendStatusType = (code) => {
+		switch(code) {
+			case SendStatusEnum.PENDING.code:
+				return 'info'
+			case SendStatusEnum.SENDING.code:
+				return 'warning'
+			case SendStatusEnum.SUCCESS.code:
+				return 'success'
+			case SendStatusEnum.FAILED.code:
+				return 'danger'
+			default:
+				return 'info'
+		}
+	}
+	
 	//初始化
 	const init = () => {
 		getList()

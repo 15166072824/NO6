@@ -103,6 +103,36 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态：0-待发送、1-发送中、2-发送成功、3-发送失败
+	 */
+					
+	private Integer sendStatus;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer retryCount;
+	
+	/**
+	 * 最大重试次数
+	 */
+					
+	private Integer maxRetryCount;
+	
+	/**
+	 * 通知类型：1-预约成功提醒、2-就诊前1天提醒、3-就诊前1小时提醒
+	 */
+					
+	private Integer tongzhiType;
+	
+	/**
+	 * 错误信息
+	 */
+					
+	private String errorMessage;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +246,71 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSendStatus(Integer sendStatus) {
+		this.sendStatus = sendStatus;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public Integer getSendStatus() {
+		return sendStatus;
+	}
+
+	/**
+	 * 设置：重试次数
+	 */
+	public void setRetryCount(Integer retryCount) {
+		this.retryCount = retryCount;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getRetryCount() {
+		return retryCount;
+	}
+
+	/**
+	 * 设置：最大重试次数
+	 */
+	public void setMaxRetryCount(Integer maxRetryCount) {
+		this.maxRetryCount = maxRetryCount;
+	}
+	/**
+	 * 获取：最大重试次数
+	 */
+	public Integer getMaxRetryCount() {
+		return maxRetryCount;
+	}
+
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhiType(Integer tongzhiType) {
+		this.tongzhiType = tongzhiType;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public Integer getTongzhiType() {
+		return tongzhiType;
+	}
+
+	/**
+	 * 设置：错误信息
+	 */
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getErrorMessage() {
+		return errorMessage;
 	}
 
 }
