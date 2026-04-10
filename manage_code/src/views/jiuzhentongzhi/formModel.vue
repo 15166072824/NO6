@@ -65,6 +65,22 @@
 					</el-col>
 
 					<el-col :span="24">
+						<el-form-item label="通知类型" prop="tongzhiType">
+							<el-select class="list_inp" v-model="form.tongzhiType" placeholder="请选择通知类型"
+                                :readonly="!isAdd||disabledForm.tongzhiType?true:false">
+								<el-option v-for="item in notificationTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span="24">
+						<el-form-item label="发送状态" prop="sendStatus">
+							<el-select class="list_inp" v-model="form.sendStatus" placeholder="请选择发送状态"
+                                :readonly="!isAdd||disabledForm.sendStatus?true:false">
+								<el-option v-for="item in sendStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+							</el-select>
+						</el-form-item>
+					</el-col>
+					<el-col :span="24">
 						<el-form-item label="通知备注" prop="tongzhibeizhu">
 							<el-input class="list_inp" v-model="form.tongzhibeizhu" placeholder="通知备注"
                                 type="text"
@@ -102,6 +118,7 @@
     const user = computed(()=>store.getters['user/session'])
 	const context = getCurrentInstance()?.appContext.config.globalProperties;	
 	const emit = defineEmits(['formModelChange'])
+	import { getSendStatusOptions, getNotificationTypeOptions } from '@/utils/notificationEnum'
 	//基础信息
 	const tableName = 'jiuzhentongzhi'
 	const formName = '就诊通知'
@@ -116,8 +133,13 @@
         tongzhishijian : false,
         zhanghao : false,
         shouji : false,
+        tongzhiType : false,
+        sendStatus : false,
         tongzhibeizhu : false,
 	})
+	
+	const sendStatusOptions = ref(getSendStatusOptions())
+	const notificationTypeOptions = ref(getNotificationTypeOptions())
 	const formVisible = ref(false)
 	const isAdd = ref(false)
 	const formTitle = ref('')
@@ -160,6 +182,8 @@
 			tongzhishijian: '',
 			zhanghao: '',
 			shouji: '',
+			tongzhiType: null,
+			sendStatus: 0,
 			tongzhibeizhu: '',
 		}
 	}
@@ -243,6 +267,16 @@
 				if(x=='tongzhibeizhu'){
 					form.value.tongzhibeizhu = row[x];
 					disabledForm.value.tongzhibeizhu = true;
+					continue;
+				}
+				if(x=='tongzhiType'){
+					form.value.tongzhiType = row[x];
+					disabledForm.value.tongzhiType = true;
+					continue;
+				}
+				if(x=='sendStatus'){
+					form.value.sendStatus = row[x];
+					disabledForm.value.sendStatus = true;
 					continue;
 				}
 			}

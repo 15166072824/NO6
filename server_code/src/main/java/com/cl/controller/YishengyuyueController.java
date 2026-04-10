@@ -6,6 +6,7 @@ import java.text.ParseException;
 import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.Calendar;
 
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -26,8 +27,12 @@ import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
 import com.cl.entity.view.YishengyuyueView;
+import com.cl.entity.JiuzhentongzhiEntity;
+import com.cl.enums.SendStatusEnum;
+import com.cl.enums.NotificationTypeEnum;
 
 import com.cl.service.YishengyuyueService;
+import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +52,8 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private JiuzhentongzhiService jiuzhentongzhiService;
 
 
 
@@ -149,6 +156,7 @@ public class YishengyuyueController {
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createJiuzhenTongzhi(yishengyuyue);
         return R.ok();
     }
     
@@ -160,7 +168,51 @@ public class YishengyuyueController {
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
+        createJiuzhenTongzhi(yishengyuyue);
         return R.ok();
+    }
+    
+    private void createJiuzhenTongzhi(YishengyuyueEntity yuyue) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        String baseNo = sdf.format(new Date());
+        
+        List<JiuzhentongzhiEntity> notices = new ArrayList<>();
+        
+        JiuzhentongzhiEntity notice1 = createNotice(yuyue, baseNo + "01", NotificationTypeEnum.BOOKING_SUCCESS, yuyue.getYuyueshijian(), new Date());
+        notices.add(notice1);
+        
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(yuyue.getYuyueshijian());
+        cal.add(Calendar.DAY_OF_MONTH, -1);
+        Date dayBeforeTime = cal.getTime();
+        JiuzhentongzhiEntity notice2 = createNotice(yuyue, baseNo + "02", NotificationTypeEnum.ONE_DAY_BEFORE, yuyue.getYuyueshijian(), dayBeforeTime);
+        notices.add(notice2);
+        
+        cal.setTime(yuyue.getYuyueshijian());
+        cal.add(Calendar.HOUR_OF_DAY, -1);
+        Date hourBeforeTime = cal.getTime();
+        JiuzhentongzhiEntity notice3 = createNotice(yuyue, baseNo + "03", NotificationTypeEnum.ONE_HOUR_BEFORE, yuyue.getYuyueshijian(), hourBeforeTime);
+        notices.add(notice3);
+        
+        jiuzhentongzhiService.insertBatch(notices);
+    }
+    
+    private JiuzhentongzhiEntity createNotice(YishengyuyueEntity yuyue, String bianhao, NotificationTypeEnum type, Date jiuzhenTime, Date tongzhiTime) {
+        JiuzhentongzhiEntity notice = new JiuzhentongzhiEntity();
+        notice.setTongzhibianhao(bianhao);
+        notice.setYishengzhanghao(yuyue.getYishengzhanghao());
+        notice.setDianhua(yuyue.getDianhua());
+        notice.setJiuzhenshijian(jiuzhenTime);
+        notice.setTongzhishijian(tongzhiTime);
+        notice.setZhanghao(yuyue.getZhanghao());
+        notice.setShouji(yuyue.getShouji());
+        notice.setTongzhibeizhu(type.getDesc() + "：您的预约已确认，就诊时间为" + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(jiuzhenTime));
+        notice.setSendStatus(SendStatusEnum.PENDING.getCode());
+        notice.setRetryCount(0);
+        notice.setMaxRetryCount(3);
+        notice.setTongzhiType(type.getCode());
+        notice.setAddtime(new Date());
+        return notice;
     }
 
 
