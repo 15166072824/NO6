@@ -13,6 +13,13 @@
         <result property="zhanghao" column="zhanghao"/>
         <result property="shouji" column="shouji"/>
         <result property="tongzhibeizhu" column="tongzhibeizhu"/>
+        <result property="tongzhizhuangtai" column="tongzhizhuangtai"/>
+        <result property="chongshicishu" column="chongshicishu"/>
+        <result property="cuowuxinxi" column="cuowuxinxi"/>
+        <result property="zuihoufasongshijian" column="zuihoufasongshijian"/>
+        <result property="yuyueid" column="yuyueid"/>
+        <result property="tongzhileixing" column="tongzhileixing"/>
+        <result property="jieshouquerenshijian" column="jieshouquerenshijian"/>
     </resultMap>
 
     <select id="selectListView"
@@ -26,7 +33,11 @@
 		resultType="com.cl.entity.view.JiuzhentongzhiView" >
 		SELECT * FROM jiuzhentongzhi  jiuzhentongzhi <where> 1=1 ${ew.sqlSegment}</where>
 	</select>
-
-
+	
+	<select id="selectFailedNotifications" resultType="com.cl.entity.JiuzhentongzhiEntity">
+		SELECT * FROM jiuzhentongzhi 
+		WHERE tongzhizhuangtai = '2' AND chongshicishu &lt; 3
+		ORDER BY zuihoufasongshijian ASC
+	</select>
 
 </mapper>
