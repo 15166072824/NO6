@@ -48,6 +48,17 @@ public class JiuzhentongzhiServiceImpl extends ServiceImpl<JiuzhentongzhiDao, Ji
 		return baseMapper.selectView(wrapper);
 	}
 	
+	@Override
+	public List<JiuzhentongzhiEntity> selectFailedNotifications() {
+		return baseMapper.selectFailedNotifications();
+	}
+	
+	@Override
+	public List<JiuzhentongzhiEntity> selectByYuyueId(Long yuyueId) {
+		EntityWrapper<JiuzhentongzhiEntity> wrapper = new EntityWrapper<>();
+		wrapper.eq("yuyueid", yuyueId);
+		return this.selectList(wrapper);
+	}
 	
 
 

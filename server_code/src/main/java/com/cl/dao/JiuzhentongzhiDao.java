@@ -25,6 +25,7 @@ public interface JiuzhentongzhiDao extends BaseMapper<JiuzhentongzhiEntity> {
 	List<JiuzhentongzhiView> selectListView(Pagination page,@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
 	
 	JiuzhentongzhiView selectView(@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
-
+	
+	List<JiuzhentongzhiEntity> selectFailedNotifications();
 
 }

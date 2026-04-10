@@ -20,13 +20,24 @@ import com.cl.entity.view.JiuzhentongzhiView;
 public interface JiuzhentongzhiService extends IService<JiuzhentongzhiEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
-    
+   
    	List<JiuzhentongzhiView> selectListView(Wrapper<JiuzhentongzhiEntity> wrapper);
    	
    	JiuzhentongzhiView selectView(@Param("ew") Wrapper<JiuzhentongzhiEntity> wrapper);
    	
    	PageUtils queryPage(Map<String, Object> params,Wrapper<JiuzhentongzhiEntity> wrapper);
    	
+   /**
+    * 查询发送失败且未超过重试次数的通知
+    * @return 失败通知列表
+    */
+   List<JiuzhentongzhiEntity> selectFailedNotifications();
+   
+   /**
+    * 根据预约ID查询所有通知
+    * @param yuyueId 预约ID
+    * @return 通知列表
+    */
+   List<JiuzhentongzhiEntity> selectByYuyueId(Long yuyueId);
    
 }
-
