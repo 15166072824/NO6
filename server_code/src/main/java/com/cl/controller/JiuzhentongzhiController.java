@@ -6,6 +6,9 @@ import java.text.ParseException;
 import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -191,13 +194,75 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 人工处理通知
+     */
+    @RequestMapping("/process")
+    @SysLog("人工处理就诊通知")
+    public R process(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            jiuzhentongzhiService.processNotificationManually(id);
+        }
+        return R.ok().put("msg", "处理成功");
+    }
+    
+    /**
+     * 手动重试发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("手动重试发送就诊通知")
+    public R retry(@RequestBody Long id){
+        JiuzhentongzhiEntity tongzhi = jiuzhentongzhiService.selectById(id);
+        if (tongzhi == null) {
+            return R.error("通知不存在");
+        }
+        boolean result = jiuzhentongzhiService.sendNotification(tongzhi);
+        tongzhi.setChongcicishu(tongzhi.getChongcicishu() + 1);
+        tongzhi.setZuihoufasongshijian(new Date());
+        if (result) {
+            tongzhi.setFasongzhuangtai("发送成功");
+            tongzhi.setShibaiyuanyin("");
+            jiuzhentongzhiService.updateById(tongzhi);
+            return R.ok("重试发送成功");
+        } else {
+            tongzhi.setShibaiyuanyin("手动重试仍失败");
+            jiuzhentongzhiService.updateById(tongzhi);
+            return R.error("重试发送失败，请检查后再试");
+        }
+    }
+    
+    /**
+     * 获取通知统计
+     */
+    @RequestMapping("/stats")
+    public R stats(HttpServletRequest request){
+        Map<String, Object> result = new HashMap<>();
+        
+        EntityWrapper<JiuzhentongzhiEntity> wrapperSuccess = new EntityWrapper<>();
+        wrapperSuccess.eq("fasongzhuangtai", "发送成功");
+        int successCount = jiuzhentongzhiService.selectCount(wrapperSuccess);
+        
+        EntityWrapper<JiuzhentongzhiEntity> wrapperFailed = new EntityWrapper<>();
+        wrapperFailed.eq("fasongzhuangtai", "发送失败");
+        int failedCount = jiuzhentongzhiService.selectCount(wrapperFailed);
+        
+        EntityWrapper<JiuzhentongzhiEntity> wrapperManual = new EntityWrapper<>();
+        wrapperManual.eq("fasongzhuangtai", "发送失败-需人工处理");
+        int manualCount = jiuzhentongzhiService.selectCount(wrapperManual);
+        
+        EntityWrapper<JiuzhentongzhiEntity> wrapperPending = new EntityWrapper<>();
+        wrapperPending.eq("fasongzhuangtai", "待发送");
+        int pendingCount = jiuzhentongzhiService.selectCount(wrapperPending);
+        
+        result.put("successCount", successCount);
+        result.put("failedCount", failedCount);
+        result.put("manualCount", manualCount);
+        result.put("pendingCount", pendingCount);
+        
+        return R.ok().put("data", result);
+    }
+    
 	
-
-
-
-
-
-
 
 
 
