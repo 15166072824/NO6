@@ -255,9 +255,23 @@ CREATE TABLE `jiuzhentongzhi` (
   `zhanghao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '账号',
   `shouji` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '手机',
   `tongzhibeizhu` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知备注',
+  `tongzhileixing` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '通知类型',
+  `fasongzhuangtai` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT '待发送' COMMENT '发送状态',
+  `chongcicishu` int(11) DEFAULT '0' COMMENT '重试次数',
+  `shibaiyuanyin` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '失败原因',
+  `zuihoufasongshijian` datetime DEFAULT NULL COMMENT '最后发送时间',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `tongzhibianhao` (`tongzhibianhao`)
+  UNIQUE KEY `tongzhibianhao` (`tongzhibianhao`),
+  KEY `idx_fasongzhuangtai` (`fasongzhuangtai`),
+  KEY `idx_chongcicishu` (`chongcicishu`)
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='就诊通知';
+
+ALTER TABLE `jiuzhentongzhi` 
+ADD COLUMN IF NOT EXISTS `tongzhileixing` varchar(200) DEFAULT NULL COMMENT '通知类型' AFTER `tongzhibeizhu`,
+ADD COLUMN IF NOT EXISTS `fasongzhuangtai` varchar(100) DEFAULT '待发送' COMMENT '发送状态' AFTER `tongzhileixing`,
+ADD COLUMN IF NOT EXISTS `chongcicishu` int(11) DEFAULT '0' COMMENT '重试次数' AFTER `fasongzhuangtai`,
+ADD COLUMN IF NOT EXISTS `shibaiyuanyin` varchar(500) DEFAULT NULL COMMENT '失败原因' AFTER `chongcicishu`,
+ADD COLUMN IF NOT EXISTS `zuihoufasongshijian` datetime DEFAULT NULL COMMENT '最后发送时间' AFTER `shibaiyuanyin`;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
