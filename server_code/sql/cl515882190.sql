@@ -665,6 +665,37 @@ INSERT INTO `zhenduanbingli` VALUES (1,'2025-03-27 07:44:24','1111111111','医�
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
+--
+-- Table structure for table `tongzhijilu`
+--
+
+DROP TABLE IF EXISTS `tongzhijilu`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `tongzhijilu` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `addtime` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `yuyuebianhao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '预约编号',
+  `yishengzhanghao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '医生账号',
+  `zhanghao` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '用户账号',
+  `tongzhileixing` int(11) DEFAULT NULL COMMENT '通知类型（1-预约成功通知 2-就诊前一天提醒 3-就诊当天提醒）',
+  `tongzhineirong` longtext COLLATE utf8mb4_unicode_ci COMMENT '通知内容',
+  `fasongzhuangtai` int(11) DEFAULT '0' COMMENT '发送状态（0-待发送 1-发送成功 2-发送失败）',
+  `jieshouzhuangtai` int(11) DEFAULT '0' COMMENT '接收状态（0-未接收 1-已接收 2-已读）',
+  `fasongshijian` datetime DEFAULT NULL COMMENT '发送时间',
+  `jieshoushijian` datetime DEFAULT NULL COMMENT '接收时间',
+  `retry_count` int(11) DEFAULT '0' COMMENT '重试次数',
+  `shibaiyuanyin` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '失败原因',
+  `yujifasongshijian` datetime DEFAULT NULL COMMENT '预计发送时间',
+  `jiuzhenshijian` datetime DEFAULT NULL COMMENT '就诊时间',
+  PRIMARY KEY (`id`),
+  KEY `yuyuebianhao` (`yuyuebianhao`),
+  KEY `zhanghao` (`zhanghao`),
+  KEY `fasongzhuangtai` (`fasongzhuangtai`),
+  KEY `jieshouzhuangtai` (`jieshouzhuangtai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知记录';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
 /*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
